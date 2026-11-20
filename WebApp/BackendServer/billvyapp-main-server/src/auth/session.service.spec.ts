@@ -6,6 +6,8 @@ jest.mock('../prisma/prisma.service', () => ({
 
 describe('SessionService', () => {
   const prisma = {
+    $queryRaw: jest.fn(),
+    $transaction: jest.fn(),
     userSession: {
       create: jest.fn(),
       findUnique: jest.fn(),
@@ -23,6 +25,9 @@ describe('SessionService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    prisma.$transaction.mockImplementation(
+      (fn: (tx: unknown) => Promise<void>) => fn(prisma),
+    );
     security.touchSession.mockResolvedValue(true);
     sessions = new SessionService(prisma as never, security as never);
   });
@@ -58,6 +63,86 @@ describe('SessionService', () => {
       id: 'sess-1',
       userId: 'user-1',
     });
+  });
+
+  it('replaces previous devices while keeping other accounts signed in', async () => {
+    const rows = new Map<
+      string,
+      {
+        userId: string;
+        revokedAt: Date | null;
+        expiresAt: Date;
+        tokenHash: string;
+      }
+    >();
+    prisma.userSession.create.mockImplementation(
+      ({
+        data,
+      }: {
+        data: {
+          id: string;
+          userId: string;
+          expiresAt: Date;
+          tokenHash: string;
+        };
+      }) => {
+        rows.set(data.id, { ...data, revokedAt: null });
+      },
+    );
+    prisma.userSession.updateMany.mockImplementation(
+      ({
+        where,
+        data,
+      }: {
+        where: { userId: string };
+        data: { revokedAt: Date };
+      }) => {
+        for (const row of rows.values()) {
+          if (row.userId === where.userId && !row.revokedAt)
+            row.revokedAt = data.revokedAt;
+        }
+        return { count: 1 };
+      },
+    );
+    prisma.userSession.findUnique.mockImplementation(
+      ({ where }: { where: { id: string } }) => rows.get(where.id),
+    );
+    const params = {
+      userId: 'user-1',
+      refreshToken: token,
+      expiresAt: new Date(Date.now() + 60_000),
+    };
+    await sessions.create({ ...params, sessionId: 'old-device' });
+    await sessions.create({
+      ...params,
+      userId: 'other-user',
+      sessionId: 'other-device',
+    });
+    await sessions.create({ ...params, sessionId: 'new-device' });
+
+    await expect(sessions.isActive('old-device', 'user-1')).resolves.toBe(
+      false,
+    );
+    await expect(sessions.findValid('old-device', token)).resolves.toBeNull();
+    await expect(sessions.isActive('new-device', 'user-1')).resolves.toBe(true);
+    await expect(sessions.findValid('new-device', token)).resolves.toBeTruthy();
+    await expect(sessions.isActive('other-device', 'other-user')).resolves.toBe(
+      true,
+    );
+  });
+
+  it('does not allow an old device to refresh after replacement', async () => {
+    prisma.userSession.updateMany.mockResolvedValue({ count: 0 });
+    await expect(
+      sessions.rotate('old-device', token, {
+        sessionId: 'replacement',
+        userId: 'user-1',
+        refreshToken: 'next-token',
+        expiresAt: new Date(Date.now() + 60_000),
+      }),
+    ).rejects.toThrow('Invalid refresh token');
+    expect(prisma.userSession.create).not.toHaveBeenCalled();
+    expect(prisma.$queryRaw).toHaveBeenCalled();
   });
 
   it('rejects a revoked session', async () => {

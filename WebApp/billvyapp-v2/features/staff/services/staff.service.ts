@@ -10,6 +10,7 @@ import type {
   StaffRoleDistributionItem,
   StaffStats,
   StaffStatus,
+  UpdateStaffPayload,
 } from '../types/staff.types';
 
 type PaginatedResponse<T> = {
@@ -44,6 +45,7 @@ type RawUser = {
     name: string;
   } | null;
   createdAt: string;
+  joinedAt?: string | null;
   updatedAt: string;
 };
 
@@ -171,7 +173,7 @@ export async function fetchAdminStaff(
 
     let formattedJoin = '—';
     try {
-      const d = parseISO(u.createdAt);
+      const d = parseISO(u.joinedAt ?? u.createdAt);
       if (!isNaN(d.getTime())) {
         formattedJoin = format(d, 'dd MMM, yyyy');
       }
@@ -188,6 +190,9 @@ export async function fetchAdminStaff(
       lastName: u.lastName,
       staffCode: u.id,
       roleName,
+      roleId: u.roleId,
+      rawPhone: u.phone ?? '',
+      joinedAt: u.joinedAt,
       roleCode: u.role?.code || 'STAFF',
       branchName,
       salonId: u.salonId,
@@ -299,9 +304,12 @@ export async function createStaff(
 
 export async function updateStaff(
   id: string,
-  payload: { salary?: number },
+  payload: UpdateStaffPayload,
 ): Promise<RawUser> {
   const body: Record<string, unknown> = {};
+  for (const field of ['firstName', 'lastName', 'email', 'phone', 'salonId', 'roleId', 'joinedAt'] as const) {
+    if (payload[field] !== undefined) body[field] = field === 'email' ? payload[field].trim().toLowerCase() : payload[field].trim();
+  }
   if (payload.salary != null && Number.isFinite(payload.salary)) {
     body.salary = payload.salary;
   }

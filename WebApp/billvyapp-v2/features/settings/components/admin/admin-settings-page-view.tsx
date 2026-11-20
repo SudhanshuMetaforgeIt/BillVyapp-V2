@@ -393,7 +393,7 @@ export function AdminSettingsPageView() {
           </p>
         </div>
 
-        <div className="space-y-5 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+        <div className="app-porcelain-surface space-y-5 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
           {section === 'business_profile' ? (
             <>
               <div className="grid gap-4 content-md:grid-cols-2">
@@ -796,7 +796,7 @@ export function AdminSettingsPageView() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-stone-200/90 bg-white p-2 shadow-xs sm:p-5 dark:border-stone-800 dark:bg-stone-900">
+      <div className="app-porcelain-surface rounded-2xl border border-stone-200/90 bg-white p-2 shadow-xs sm:p-5 dark:border-stone-800 dark:bg-stone-900">
         <div className="space-y-1">
           {SETTING_ITEMS.map((item) => (
             <SettingRow key={item.id} item={item} onOpen={setSection} />

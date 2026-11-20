@@ -74,7 +74,7 @@ export function CustomersSidebar({
   return (
     <div className="space-y-4">
       {/* 1. Customer Insights Card */}
-      <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+      <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
         <h3 className="text-sm font-bold text-stone-900 dark:text-white">
           Customer Insights
         </h3>
@@ -163,7 +163,7 @@ export function CustomersSidebar({
       </div>
 
       {/* 2. Quick Actions Card */}
-      <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+      <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
         <h3 className="text-sm font-bold text-stone-900 dark:text-white">
           Quick Actions
         </h3>
@@ -190,7 +190,7 @@ export function CustomersSidebar({
       </div>
 
       {/* 3. Need Help Card */}
-      <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+      <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
         <h3 className="text-sm font-bold text-stone-900 dark:text-white">
           Need Help?
         </h3>

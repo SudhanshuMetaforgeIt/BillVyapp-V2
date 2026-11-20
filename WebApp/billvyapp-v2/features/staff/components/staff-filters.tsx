@@ -3,11 +3,9 @@
 import { SelectInput } from '@/components/data/form-fields';
 
 import {
-  ChevronDown,
   Filter,
   Plus,
   Search,
-  Users,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,14 +17,10 @@ type StaffFiltersProps = {
   branches: { id: string; name: string }[];
   roles: { id: string; name: string; code: string }[];
   onAddStaff: () => void;
-  onBulkActions?: () => void;
 };
 
 const TABS: Array<{ id: StaffFilterState['statusTab']; label: string }> = [
   { id: 'ALL', label: 'All Staff' },
-  { id: 'ACTIVE', label: 'Active' },
-  { id: 'ON_LEAVE', label: 'On Leave' },
-  { id: 'INACTIVE', label: 'Inactive' },
 ];
 
 export function StaffFilters({
@@ -35,7 +29,6 @@ export function StaffFilters({
   branches,
   roles,
   onAddStaff,
-  onBulkActions,
 }: StaffFiltersProps) {
   return (
     <div className="space-y-4">
@@ -68,18 +61,7 @@ export function StaffFilters({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onBulkActions}
-            className="flex items-center gap-1.5 border-stone-200 bg-white text-stone-700 shadow-xs hover:bg-stone-50 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 text-xs font-semibold h-9 px-3.5 rounded-lg"
-          >
-            <Users className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-            <span>Bulk Actions</span>
-            <ChevronDown className="h-3.5 w-3.5 opacity-70" />
-          </Button>
-
+        <div className="flex items-center justify-end gap-2.5">
           <Button
             type="button"
             onClick={onAddStaff}

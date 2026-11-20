@@ -156,6 +156,49 @@ describe('UsersService', () => {
     );
   });
 
+  it('persists staff edits and joining date without changing account creation time', async () => {
+    const existing = userRecord({
+      roleId: staffRole.id,
+      role: staffRole,
+      salonId: 'salon-1',
+    });
+    prisma.user.findFirst.mockResolvedValue(existing);
+    prisma.role.findUnique.mockResolvedValue(managerRole);
+    prisma.user.update.mockResolvedValue({ ...existing, role: managerRole });
+    await service.update(
+      adminActor,
+      existing.id,
+      {
+        firstName: ' Updated ',
+        lastName: ' Staff ',
+        email: 'UPDATED@example.com',
+        salonId: 'salon-2',
+        roleId: managerRole.id,
+        joinedAt: '2026-10-01',
+        salary: 27000,
+      },
+      ctx,
+    );
+    const update = prisma.user.update.mock.calls[0][0] as {
+      data: Record<string, unknown>;
+    };
+    expect(update.data).toMatchObject({
+      firstName: 'Updated',
+      lastName: 'Staff',
+      email: 'updated@example.com',
+      salonId: 'salon-2',
+      roleId: managerRole.id,
+      joinedAt: new Date('2026-10-01T00:00:00.000Z'),
+      salary: '27000.00',
+    });
+    expect(update.data).not.toHaveProperty('createdAt');
+    expect(prisma.userSession.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: existing.id, revokedAt: null },
+      }),
+    );
+  });
+
   it.each([{ email: 'attacker@example.com' }, { phone: '9123456789' }])(
     'blocks alternate user-admin identifier changes for a customer: %o',
     async (dto) => {

@@ -30,6 +30,7 @@ import { PaginatedUsersDto } from './dto/paginated-users.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { UsersService } from './users.service';
+import { StaffOptionsQueryDto } from './dto/staff-options-query.dto';
 
 @ApiTags('Users')
 @ApiBearerAuth()
@@ -39,6 +40,13 @@ import { UsersService } from './users.service';
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  @Get('staff-options')
+  @Roles(RoleCode.SUPER_ADMIN, RoleCode.ADMIN, RoleCode.MANAGER, RoleCode.STAFF)
+  @ApiOperation({ summary: 'Find active staff names within an accessible branch' })
+  staffOptions(@CurrentUser() user: AuthenticatedUser, @Query() query: StaffOptionsQueryDto) {
+    return this.usersService.staffOptions(user, query);
+  }
 
   @Get()
   @ApiOperation({

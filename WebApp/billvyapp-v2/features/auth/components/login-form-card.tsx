@@ -132,7 +132,7 @@ export function LoginFormCard() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition-[color,transform,opacity] duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 active:scale-95"
+                className="absolute inset-y-0 right-2 my-auto flex h-8 w-8 items-center justify-center rounded-md text-text-secondary transition-[color,transform,opacity] duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 active:scale-95"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
                 disabled={isSubmitting}

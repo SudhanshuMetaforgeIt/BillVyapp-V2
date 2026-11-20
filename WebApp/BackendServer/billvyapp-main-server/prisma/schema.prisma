@@ -289,6 +289,7 @@ model User {
   profilePhotoMediaFile   MediaFile? @relation("UserProfilePhoto", fields: [profilePhotoMediaFileId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   /// Monthly salary in INR. Optional for platform roles; set by Admin for MANAGER/STAFF.
   salary                  Decimal?   @db.Decimal(12, 2)
+  joinedAt                DateTime?  @db.Date
   isActive                Boolean    @default(true)
   lastLoginAt             DateTime?
   createdAt               DateTime   @default(now())

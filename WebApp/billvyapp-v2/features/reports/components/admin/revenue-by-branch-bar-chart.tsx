@@ -30,7 +30,7 @@ export function RevenueByBranchBarChart({
   const ceilMax = Math.ceil(maxVal / 100000) * 100000 || 600000;
 
   return (
-    <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+    <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-stone-900 dark:text-white">

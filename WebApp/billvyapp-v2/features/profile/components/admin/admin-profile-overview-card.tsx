@@ -50,7 +50,7 @@ export function AdminProfileOverviewCard({ profile }: Props) {
   };
 
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-stone-200/90 bg-white p-7 text-center shadow-xs dark:border-stone-800 dark:bg-stone-900">
+    <div className="app-porcelain-surface flex flex-col items-center rounded-2xl border border-stone-200/90 bg-white p-7 text-center shadow-xs dark:border-stone-800 dark:bg-stone-900">
       <div className="mb-4 mt-2">
         <ProfilePhotoEditor name={fullName} />
       </div>

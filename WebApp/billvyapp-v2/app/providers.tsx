@@ -134,8 +134,36 @@ function useBusinessTimezoneSync(): void {
   }, [timezone]);
 }
 
+function useSessionRevalidation(): void {
+  useEffect(() => {
+    let checking = false;
+    let lastChecked = 0;
+    const check = () => {
+      if (document.visibilityState !== 'visible' || checking ||
+          useAuthStore.getState().status !== 'authenticated' ||
+          !useAuthStore.getState().accessToken || Date.now() - lastChecked < 15_000) return;
+      checking = true;
+      lastChecked = Date.now();
+      // The API interceptor clears revoked sessions and the cached account data.
+      void authService.me().catch(() => {}).finally(() => { checking = false; });
+    };
+    // Revalidate when the old device is used again, without keeping idle sessions alive.
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pointerdown', check, { passive: true });
+    window.addEventListener('keydown', check);
+    return () => {
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('pointerdown', check);
+      window.removeEventListener('keydown', check);
+    };
+  }, []);
+}
+
 function SessionBootstrap({ children }: { children: ReactNode }) {
   useSessionBootstrap();
+  useSessionRevalidation();
   useBusinessTimezoneSync();
   return <>{children}</>;
 }

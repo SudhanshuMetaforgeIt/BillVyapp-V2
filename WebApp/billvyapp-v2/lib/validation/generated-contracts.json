@@ -13437,6 +13437,44 @@
         }
       }
     },
+    "StaffOptionsQueryDto": {
+      "fields": {
+        "salonId": {
+          "kind": "string",
+          "optional": false,
+          "nullable": false,
+          "rules": [
+            {
+              "name": "IsUUID",
+              "args": []
+            }
+          ]
+        },
+        "search": {
+          "kind": "string",
+          "optional": false,
+          "nullable": false,
+          "rules": [
+            {
+              "name": "IsString",
+              "args": []
+            },
+            {
+              "name": "MinLength",
+              "args": [
+                2
+              ]
+            },
+            {
+              "name": "MaxLength",
+              "args": [
+                80
+              ]
+            }
+          ]
+        }
+      }
+    },
     "ListUsersQueryDto": {
       "fields": {
         "page": {
@@ -13833,6 +13871,30 @@
             }
           ],
           "numericInput": true
+        },
+        "joinedAt": {
+          "kind": "date",
+          "optional": true,
+          "nullable": true,
+          "rules": [
+            {
+              "name": "Matches",
+              "args": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "flags": ""
+                }
+              ]
+            },
+            {
+              "name": "IsDateString",
+              "args": [
+                {
+                  "strict": true
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -14936,6 +14998,11 @@
       "method": "PATCH",
       "path": "/users/:id/status",
       "body": "UpdateStatusDto"
+    },
+    {
+      "method": "GET",
+      "path": "/users/staff-options",
+      "query": "StaffOptionsQueryDto"
     },
     {
       "method": "PATCH",

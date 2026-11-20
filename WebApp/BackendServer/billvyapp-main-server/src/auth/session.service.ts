@@ -40,15 +40,23 @@ export class SessionService {
     userAgent?: string | null;
   }): Promise<void> {
     await this.security.openSession(params.sessionId);
-    await this.prisma.userSession.create({
-      data: {
-        id: params.sessionId,
-        userId: params.userId,
-        tokenHash: SessionService.digest(params.refreshToken),
-        expiresAt: params.expiresAt,
-        ipAddress: params.ipAddress ?? null,
-        userAgent: params.userAgent?.slice(0, 512) ?? null,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      // Serialize logins and refreshes for this account across server instances.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${params.userId} FOR UPDATE`;
+      await tx.userSession.updateMany({
+        where: { userId: params.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await tx.userSession.create({
+        data: {
+          id: params.sessionId,
+          userId: params.userId,
+          tokenHash: SessionService.digest(params.refreshToken),
+          expiresAt: params.expiresAt,
+          ipAddress: params.ipAddress ?? null,
+          userAgent: params.userAgent?.slice(0, 512) ?? null,
+        },
+      });
     });
   }
 
@@ -96,6 +104,7 @@ export class SessionService {
   ): Promise<void> {
     await this.security.openSession(params.sessionId, oldId);
     await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${params.userId} FOR UPDATE`;
       const consumed = await tx.userSession.updateMany({
         where: {
           id: oldId,

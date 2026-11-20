@@ -30,9 +30,10 @@ export function useSidebarPanelMotion(collapsed: boolean, mobileOpen: boolean, o
     const target = panel.getBoundingClientRect().width;
     previousWidth.current = target;
     if (!start || !target || Math.abs(target - start) < 1) return;
+    panel.style.willChange = 'width';
     gsap.fromTo(panel, { width: start }, {
-      width: target, duration: prefersReducedMotion() ? 0 : .48, ease: 'power3.inOut', overwrite: true,
-      onComplete: () => { gsap.set(panel, { clearProps: 'width' }); previousWidth.current = panel.getBoundingClientRect().width; },
+      width: target, duration: prefersReducedMotion() ? 0 : .28, ease: 'power2.out', overwrite: true,
+      onComplete: () => { gsap.set(panel, { clearProps: 'width,willChange' }); previousWidth.current = panel.getBoundingClientRect().width; },
     });
   }, { scope: desktopRef, dependencies: [collapsed] });
 

@@ -81,7 +81,7 @@ export function CustomersStats({ stats, loading }: CustomersStatsProps) {
         return (
           <div
             key={card.id}
-            className="app-customer-stat-card app-metric-card rounded-xl border border-stone-200/80 bg-white p-4 shadow-xs transition hover:shadow-sm dark:border-stone-800 dark:bg-stone-900"
+            className="app-porcelain-surface app-customer-stat-card app-metric-card rounded-xl border border-stone-200/80 bg-white p-4 shadow-xs transition hover:shadow-sm dark:border-stone-800 dark:bg-stone-900"
           >
             <div
               className={`app-customer-stat-icon flex size-9 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}

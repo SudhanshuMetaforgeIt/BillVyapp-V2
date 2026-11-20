@@ -15,6 +15,7 @@ const LazyStaffDetailsDialog = dynamic(() => import('./staff-details-dialog').th
 function StaffDetailsDialog(props: import('react').ComponentProps<typeof import('./staff-details-dialog').StaffDetailsDialog>) {
   return props.isOpen ? <LazyStaffDetailsDialog {...props} /> : null;
 }
+const EditStaffDialog = dynamic(() => import('./edit-staff-dialog').then(module => module.EditStaffDialog));
 import type { StaffFilterState, StaffItem } from '../types/staff.types';
 
 export function StaffPageView() {
@@ -31,6 +32,7 @@ export function StaffPageView() {
   const { data, isLoading } = useAdminStaff(filters);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingStaff, setEditingStaff] = useState<StaffItem | null>(null);
   const [viewingStaff, setViewingStaff] = useState<StaffItem | null>(null);
 
   const handleFiltersChange = (updated: Partial<StaffFilterState>) => {
@@ -77,7 +79,6 @@ export function StaffPageView() {
             branches={branches}
             roles={roles}
             onAddStaff={() => setIsCreateOpen(true)}
-            onBulkActions={() => setIsCreateOpen(true)}
           />
 
           <StaffTable
@@ -90,7 +91,7 @@ export function StaffPageView() {
             onPageChange={(p) => handleFiltersChange({ page: p })}
             onLimitChange={(l) => handleFiltersChange({ limit: l, page: 1 })}
             onAddStaff={() => setIsCreateOpen(true)}
-            onEditStaff={(m) => setViewingStaff(m)}
+            onEditStaff={(m) => setEditingStaff(m)}
             onViewStaff={(m) => setViewingStaff(m)}
           />
         </div>
@@ -101,7 +102,6 @@ export function StaffPageView() {
             stats={stats}
             roleDistribution={roleDistribution}
             onAddStaff={() => setIsCreateOpen(true)}
-            onBulkActions={() => setIsCreateOpen(true)}
             onAttendance={() => {
               // Quick filter or redirect
               handleFiltersChange({ statusTab: 'ACTIVE', page: 1 });
@@ -117,6 +117,8 @@ export function StaffPageView() {
         branches={branches}
         roles={roles}
       />
+
+      {editingStaff && <EditStaffDialog key={editingStaff.id} staff={editingStaff} branches={branches} roles={roles} onClose={() => setEditingStaff(null)} />}
 
       {/* Staff Details Modal */}
       <StaffDetailsDialog

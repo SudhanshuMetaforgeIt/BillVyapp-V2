@@ -39,6 +39,7 @@ const USER_SELECT = {
   isActive: true,
   lastLoginAt: true,
   createdAt: true,
+  joinedAt: true,
   updatedAt: true,
   role: { select: { id: true, name: true, code: true } },
   salon: { select: { id: true, name: true } },
@@ -58,6 +59,7 @@ type UserRecord = {
   isActive: boolean;
   lastLoginAt: Date | null;
   createdAt: Date;
+  joinedAt?: Date | null;
   updatedAt: Date;
   role: { id: string; name: string; code: string };
   salon?: { id: string; name: string } | null;
@@ -71,6 +73,33 @@ export class UsersService {
     private readonly audit: AuditService,
     private readonly passwords: PasswordService,
   ) {}
+
+  async staffOptions(
+    user: AuthenticatedUser,
+    query: { salonId: string; search: string },
+  ) {
+    await this.scope.assertSalonAccess(user, query.salonId);
+    const words = query.search.trim().split(/\s+/);
+    return this.prisma.user.findMany({
+      where: {
+        isActive: true,
+        role: { code: RoleCode.STAFF, isActive: true },
+        AND: [
+          this.scope.userTableScope(user),
+          { salonId: query.salonId },
+          ...words.map((word) => ({
+            OR: [
+              { firstName: { contains: word } },
+              { lastName: { contains: word } },
+            ],
+          })),
+        ],
+      },
+      select: { id: true, firstName: true, lastName: true },
+      orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }, { id: 'asc' }],
+      take: 20,
+    });
+  }
 
   async list(user: AuthenticatedUser, query: ListUsersQueryDto) {
     const { page, limit, skip } = normalizePagination(query.page, query.limit);
@@ -251,6 +280,14 @@ export class UsersService {
           where: { id: existing.id },
           data: {
             roleId: nextRoleId,
+            ...(dto.joinedAt !== undefined
+              ? {
+                  joinedAt:
+                    dto.joinedAt === null
+                      ? null
+                      : new Date(`${dto.joinedAt}T00:00:00.000Z`),
+                }
+              : {}),
             franchiseId: nextFranchiseId,
             salonId: nextSalonId,
             ...(dto.firstName !== undefined
@@ -299,6 +336,8 @@ export class UsersService {
           franchiseId: existing.franchiseId,
           salonId: existing.salonId,
           salary: existing.salary?.toString() ?? null,
+          joinedAt: existing.joinedAt ?? null,
+          phone: existing.phone,
         },
         newData: {
           email: updated.email,
@@ -306,6 +345,8 @@ export class UsersService {
           franchiseId: updated.franchiseId,
           salonId: updated.salonId,
           salary: updated.salary?.toString() ?? null,
+          joinedAt: updated.joinedAt ?? null,
+          phone: updated.phone,
         },
         ipAddress: ctx.ipAddress,
         userAgent: ctx.userAgent,

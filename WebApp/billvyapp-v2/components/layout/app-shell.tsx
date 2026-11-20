@@ -50,8 +50,8 @@ export function AppShell({
   const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
 
   const handleToggleCollapsed = useCallback(() => {
-    setSidebarCollapsed(!sidebarCollapsed);
-  }, [sidebarCollapsed, setSidebarCollapsed]);
+    setSidebarCollapsed(!useUiStore.getState().sidebarCollapsed);
+  }, [setSidebarCollapsed]);
 
   const handleCloseMobile = useCallback(() => {
     setSidebarOpen(false);

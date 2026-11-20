@@ -39,7 +39,7 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 border-b border-border/80 bg-ivory-soft/85 backdrop-blur-md',
+        'sticky top-0 z-30 bg-ivory',
         className,
       )}
     >

@@ -869,6 +869,7 @@ export const ACCESS_POLICY: Readonly<
     RoleCode.MANAGER,
   ],
   'SupportTicketsController.updateStatus': [RoleCode.SUPER_ADMIN],
+  'UsersController.staffOptions': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN, RoleCode.MANAGER, RoleCode.STAFF],
   'UsersController.list': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN],
   'UsersController.create': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN],
   'UsersController.findOne': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN],

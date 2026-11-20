@@ -51,7 +51,7 @@ function SidebarNav({
 
   return (
     <div ref={rootRef} className="relative z-10 flex h-full min-h-0 flex-col">
-      <div data-sidebar-enter className={cn('shrink-0 px-3 pt-4 pb-3', collapsed && 'px-2 pt-3')}>
+      <div data-sidebar-enter className="h-36 shrink-0 overflow-hidden px-3 pt-4 pb-3">
         {collapsed ? (
           <div className="flex w-12 flex-col items-center">
             <PrefetchLink
@@ -61,10 +61,10 @@ function SidebarNav({
               className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7B00]"
             >
               <BrandLogo
-                variant="dark"
+                variant="light"
                 size="compact"
-                src="/billvyapp_b_logo.png"
-                className="h-9 w-9 shrink-0 [&_img]:object-center"
+                src="/billvyapp_w_logo.png"
+                className="h-10 w-10 shrink-0 bg-sidebar [&_img]:object-center [&_img]:mix-blend-multiply"
                 priority
               />
             </PrefetchLink>
@@ -76,17 +76,17 @@ function SidebarNav({
                 href={homeHref}
                 onClick={onNavigate}
                 aria-label="Go to dashboard"
-                className="inline-block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7B00]"
+                className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7B00]"
               >
                 <BrandLogo
-                  variant="dark"
+                  variant="light"
                   size="compact"
-                  src="/billvyapp_b_logo.png"
-                  className="h-11 w-36 shrink-0 [&_img]:object-left"
+                  src="/billvyapp_w_logo.png"
+                  className="h-20 w-28 shrink-0 bg-sidebar [&_img]:object-left [&_img]:mix-blend-multiply"
                   priority
                 />
               </PrefetchLink>
-              <p className="mt-1.5 px-0.5 text-[11px] font-medium tracking-[0.14em] text-[#FFB347]/90 uppercase">
+              <p className="mt-1.5 px-0.5 text-[11px] leading-4 font-medium tracking-[0.14em] text-[#80623f] uppercase">
                 {role ? ROLE_LABELS[role] : 'BillVyApp'}
               </p>
             </div>
@@ -94,7 +94,7 @@ function SidebarNav({
             {onCloseMobile ? (
               <button
                 type="button"
-                className="rounded-md p-1.5 text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7B00] lg:hidden"
+                className="rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7B00] lg:hidden"
                 onClick={onCloseMobile}
                 aria-label="Close navigation"
               >
@@ -108,13 +108,13 @@ function SidebarNav({
       <nav
         className={cn(
           'min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-1',
-          collapsed && 'px-2',
+
         )}
         aria-label="Primary"
       >
         <ul data-sidebar-list className="relative isolate flex flex-col gap-0.5 pb-2">
           <li aria-hidden className="pointer-events-none absolute inset-0">
-            <span data-sidebar-indicator className="app-sidebar-nav-active absolute top-0 left-0 block rounded-xl opacity-0 shadow-[0_8px_20px_rgb(255_123_0_/0.28)]" />
+            <span data-sidebar-indicator className="app-sidebar-nav-active absolute top-0 left-0 block rounded-xl opacity-0" />
           </li>
           {sections.flatMap((section) =>
             section.items.map((item) => {
@@ -134,11 +134,11 @@ function SidebarNav({
                     onBlur={event => animateLink(event.currentTarget, false)}
                     className={cn(
                       'group relative z-10 flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7B00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7B00] focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
                       active
-                        ? 'text-white'
-                        : 'text-white/85 hover:bg-white/6 hover:text-white',
-                      collapsed && 'px-2',
+                        ? 'font-semibold text-sidebar-accent-foreground'
+                        : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
+            
                     )}
                     title={item.label}
                   >
@@ -146,24 +146,22 @@ function SidebarNav({
                       data-sidebar-icon
                       className={cn(
                         'size-[1.05rem] shrink-0',
-                        collapsed && 'ml-2',
+
                         active
-                          ? 'text-white'
-                          : 'text-white/75 group-hover:text-white',
+                          ? 'text-brand-orange'
+                          : 'text-[#8a7456] group-hover:text-[#72552f]',
                       )}
                       aria-hidden
                     />
-                    {!collapsed ? (
-                      <>
-                        <span data-sidebar-label className="flex-1 truncate">{item.label}</span>
-                        {active ? (
+                    <>
+                        <span data-sidebar-label className={cn('pointer-events-none absolute left-10 whitespace-nowrap transition-opacity duration-150 motion-reduce:transition-none', collapsed ? 'invisible opacity-0' : 'visible opacity-100')}>{item.label}</span>
+                        {active && !collapsed ? (
                           <ChevronRight
-                            className="size-3.5 shrink-0 text-white/90"
+                            className="ml-auto size-3.5 shrink-0 text-brand-orange"
                             aria-hidden
                           />
                         ) : null}
-                      </>
-                    ) : null}
+                    </>
                   </PrefetchLink>
                 </li>
               );
@@ -173,10 +171,10 @@ function SidebarNav({
       </nav>
 
       {!collapsed && role !== 'MANAGER' && role !== 'ADMIN' ? (
-        <div data-sidebar-enter className="relative z-10 shrink-0 border-t border-white/10 p-3">
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5 backdrop-blur-sm">
-            <p className="text-sm font-semibold text-white">Need Help?</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-white/55">
+        <div data-sidebar-enter className="relative z-10 shrink-0 border-t border-sidebar-border p-3">
+          <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/40 px-3 py-2.5 backdrop-blur-sm">
+            <p className="text-sm font-semibold text-sidebar-foreground">Need Help?</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-sidebar-foreground/70">
               Reach platform support for franchise onboarding.
             </p>
           </div>
@@ -206,8 +204,6 @@ export function AppSidebar({
           collapsed ? 'lg:w-16' : 'app-sidebar-expanded lg:w-64',
         )}
       >
-        <div className="app-sidebar-glow" aria-hidden />
-        <div className="app-sidebar-arc" aria-hidden />
         <SidebarNav
           sections={sections}
           role={role}
@@ -243,9 +239,7 @@ export function AppSidebar({
           )}
           aria-hidden={!mobileOpen}
         >
-          <div className="app-sidebar-glow" aria-hidden />
-          <div className="app-sidebar-arc" aria-hidden />
-          <SidebarNav
+              <SidebarNav
             sections={sections}
             role={role}
             pathname={pathname}

@@ -24,6 +24,9 @@ export type StaffItem = {
   staffCode: string;
   roleName: string;
   roleCode: string;
+  roleId?: string;
+  rawPhone?: string;
+  joinedAt?: string | null;
   branchName: string;
   salonId?: string | null;
   phone: string;
@@ -65,4 +68,15 @@ export type AdminStaffResult = {
   totalPages: number;
   branches: { id: string; name: string }[];
   roles: { id: string; name: string; code: string }[];
+};
+
+export type UpdateStaffPayload = {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  salonId?: string;
+  roleId?: string;
+  joinedAt?: string;
+  salary?: number;
 };

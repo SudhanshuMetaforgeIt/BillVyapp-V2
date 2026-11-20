@@ -30,15 +30,10 @@ export function useSidebarNavigationMotion(pathname: string, collapsed: boolean,
     } else {
       gsap.to(indicator, {
         x: active.offsetLeft, y: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight,
-        autoAlpha: 1, duration: positioned.current && !prefersReducedMotion() ? .4 : 0,
+        autoAlpha: 1, duration: positioned.current && !prefersReducedMotion() ? .2 : 0,
         ease: 'power3.out', overwrite: true,
       });
       positioned.current = true;
-    }
-    if (wasCollapsed.current && !collapsed && !prefersReducedMotion()) {
-      gsap.fromTo(root!.querySelectorAll('[data-sidebar-label]'), { opacity: 0, x: -5 }, {
-        opacity: 1, x: 0, duration: .25, delay: .1, stagger: { amount: .12 }, ease: 'power2.out', clearProps: 'opacity,transform',
-      });
     }
     wasCollapsed.current = collapsed;
   }, { scope: rootRef, dependencies: [pathname, collapsed] });

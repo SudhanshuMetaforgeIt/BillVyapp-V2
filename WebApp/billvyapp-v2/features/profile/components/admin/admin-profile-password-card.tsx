@@ -46,7 +46,7 @@ export function AdminProfilePasswordCard() {
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+    <div className="app-porcelain-surface rounded-2xl border border-stone-200/90 bg-white p-7 shadow-xs dark:border-stone-800 dark:bg-stone-900">
       <h3 className="text-base font-bold text-stone-900 dark:text-white">
         Change Password
       </h3>

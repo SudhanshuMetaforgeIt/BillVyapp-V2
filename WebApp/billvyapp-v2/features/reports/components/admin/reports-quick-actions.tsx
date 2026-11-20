@@ -8,7 +8,7 @@ export function ReportsQuickActions() {
   const router = useRouter();
 
   return (
-    <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+    <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
       <h3 className="text-sm font-bold text-stone-900 dark:text-white">
         Quick Actions
       </h3>

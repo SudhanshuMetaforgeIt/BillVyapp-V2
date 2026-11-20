@@ -64,7 +64,7 @@ export function AdminCustomersTable({
   const endRecord = Math.min(currentPage * limit, total);
 
   return (
-    <div className="app-panel rounded-xl border border-stone-200/80 bg-white shadow-xs overflow-hidden dark:border-stone-800 dark:bg-stone-900">
+    <div className="app-porcelain-surface app-panel rounded-xl border border-stone-200/80 bg-white shadow-xs overflow-hidden dark:border-stone-800 dark:bg-stone-900">
       {customers.length === 0 && !loading ? (
         <div className="py-16 text-center">
           <SectionEmptyState

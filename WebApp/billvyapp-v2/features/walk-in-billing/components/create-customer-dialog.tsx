@@ -1,5 +1,6 @@
 'use client';
 import { customerPhoneInputSchema, customerPhoneSchema } from '../lib/customer-phone';
+import { customerNameSchema } from '../lib/customer-name';
 
 import { SelectInput } from '@/components/data/form-fields';
 
@@ -68,10 +69,14 @@ export function CreateCustomerDialog({
   if (!open) return null;
 
   const normalizedPhone = normalizeIndianPhone(phone);
+  const firstNameResult = customerNameSchema.safeParse(firstName);
+  const lastNameResult = customerNameSchema.safeParse(lastName);
+  const firstNameError = firstName && !firstNameResult.success ? firstNameResult.error.issues[0].message : '';
+  const lastNameError = lastName && !lastNameResult.success ? lastNameResult.error.issues[0].message : '';
   const canSubmit =
     !phoneError &&
-    Boolean(gender) && firstName.trim().length > 0 &&
-    lastName.trim().length > 0 &&
+    Boolean(gender) && firstNameResult.success &&
+    lastNameResult.success &&
     email.trim().length > 0 &&
     customerPhoneSchema.safeParse(normalizedPhone).success;
 
@@ -132,8 +137,11 @@ export function CreateCustomerDialog({
                 id="walkin-first-name"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
+                aria-invalid={Boolean(firstNameError)}
+                aria-describedby={firstNameError ? `${titleId}-first-name-error` : undefined}
                 autoComplete="given-name"
               />
+              {firstNameError && <p id={`${titleId}-first-name-error`} role="alert" className="text-sm text-danger">{firstNameError}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="walkin-last-name">Last name</Label>
@@ -141,8 +149,11 @@ export function CreateCustomerDialog({
                 id="walkin-last-name"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
+                aria-invalid={Boolean(lastNameError)}
+                aria-describedby={lastNameError ? `${titleId}-last-name-error` : undefined}
                 autoComplete="family-name"
               />
+              {lastNameError && <p id={`${titleId}-last-name-error`} role="alert" className="text-sm text-danger">{lastNameError}</p>}
             </div>
           </div>
           <div className="space-y-1.5">

@@ -33,5 +33,6 @@ export class UserResponseDto {
   @ApiProperty() isActive: boolean;
   @ApiPropertyOptional({ nullable: true }) lastLoginAt: Date | null;
   @ApiProperty() createdAt: Date;
+  @ApiPropertyOptional({ nullable: true }) joinedAt?: Date | null;
   @ApiProperty() updatedAt: Date;
 }

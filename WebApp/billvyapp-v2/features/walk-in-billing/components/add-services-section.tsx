@@ -1,4 +1,5 @@
 'use client';
+import { StylistPicker, type BillingStylist } from './stylist-picker';
 import { BillingGenderSelector } from './billing-gender-selector';
 import type { Gender } from '@/lib/gender';
 import { genderLabel } from '@/lib/gender';
@@ -42,8 +43,8 @@ type AddServicesSectionProps = {
   onAddService: (service: SalonService) => void;
   onChangeQty: (serviceId: string, quantity: number) => void;
   onRemove: (serviceId: string) => void;
-  stylistName: string;
-  onStylistNameChange: (value: string) => void;
+  stylist: BillingStylist | null;
+  onStylistChange: (value: BillingStylist | null) => void;
   applyDiscount: boolean;
   onApplyDiscountChange: (value: boolean) => void;
   discountAmount: string;
@@ -66,8 +67,8 @@ export function AddServicesSection({
   onAddService,
   onChangeQty,
   onRemove,
-  stylistName,
-  onStylistNameChange,
+  stylist,
+  onStylistChange,
   applyDiscount,
   onApplyDiscountChange,
   discountAmount,
@@ -234,20 +235,8 @@ export function AddServicesSection({
       </div>
 
       <div className="mt-4 grid gap-3 border-t border-border/70 pt-4 content-lg:grid-cols-[minmax(0,1fr)_auto] content-lg:items-end">
-        <div className="space-y-1.5">
-          <label
-            htmlFor="stylist-name"
-            className="text-xs font-medium text-text-secondary"
-          >
-            Stylist Name
-          </label>
-          <Input
-            id="stylist-name"
-            value={stylistName}
-            onChange={(e) => onStylistNameChange(e.target.value)}
-            placeholder="Optional"
-          />
-        </div>
+        <StylistPicker key={`${salonId}:${enabled}`} salonId={salonId} disabled={!enabled}
+          value={stylist} onChange={onStylistChange} />
 
         <div className="flex flex-wrap items-center gap-4 pb-1">
           <div className="flex items-center gap-2">

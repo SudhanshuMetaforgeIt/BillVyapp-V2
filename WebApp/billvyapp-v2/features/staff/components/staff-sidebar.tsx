@@ -4,7 +4,6 @@ import {
   CalendarCheck,
   ChevronRight,
   Plus,
-  Users,
 } from 'lucide-react';
 import type {
   StaffRoleDistributionItem,
@@ -15,7 +14,6 @@ type StaffSidebarProps = {
   stats: StaffStats;
   roleDistribution: StaffRoleDistributionItem[];
   onAddStaff: () => void;
-  onBulkActions?: () => void;
   onAttendance?: () => void;
 };
 
@@ -23,7 +21,6 @@ export function StaffSidebar({
   stats,
   roleDistribution,
   onAddStaff,
-  onBulkActions,
   onAttendance,
 }: StaffSidebarProps) {
   const total = stats.totalStaff;
@@ -72,12 +69,6 @@ export function StaffSidebar({
       onClick: onAddStaff,
     },
     {
-      id: 'bulk-actions',
-      label: 'Bulk Actions',
-      icon: Users,
-      onClick: onBulkActions,
-    },
-    {
       id: 'attendance',
       label: 'Staff Attendance',
       icon: CalendarCheck,
@@ -88,7 +79,7 @@ export function StaffSidebar({
   return (
     <div className="space-y-4">
       {/* 1. Staff Summary Card with Donut */}
-      <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+      <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
         <h3 className="text-sm font-bold text-stone-900 dark:text-white">
           Staff Summary
         </h3>
@@ -180,7 +171,7 @@ export function StaffSidebar({
       </div>
 
       {/* 2. Role Distribution Card */}
-      <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+      <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
         <h3 className="text-sm font-bold text-stone-900 dark:text-white">
           Role Distribution
         </h3>
@@ -210,7 +201,7 @@ export function StaffSidebar({
       </div>
 
       {/* 3. Quick Actions Card */}
-      <div className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+      <div className="app-porcelain-surface rounded-xl border border-stone-200/80 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
         <h3 className="text-sm font-bold text-stone-900 dark:text-white">
           Quick Actions
         </h3>

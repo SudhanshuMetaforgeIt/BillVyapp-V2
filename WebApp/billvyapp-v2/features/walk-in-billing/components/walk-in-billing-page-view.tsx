@@ -31,6 +31,7 @@ import type {
   WalkInCustomer,
   WalkInPaymentMethod,
 } from '../types/walk-in-billing.types';
+import { stylistFullName, type BillingStylist } from './stylist-picker';
 import { AddServicesSection } from './add-services-section';
 import { BillSummaryCard } from './bill-summary-card';
 const LazyCreateCustomerDialog = dynamic(
@@ -87,7 +88,8 @@ export function WalkInBillingPageView() {
     ...line,
     taxRate: businessRate === undefined ? line.taxRate : Number(businessRate),
   })), [cart, businessRate]);
-  const [stylistName, setStylistName] = useState('');
+  const [stylist, setStylist] = useState<BillingStylist | null>(null);
+  const selectedStylist = stylist?.salonId === salonId ? stylist : null;
   const [isCouponValidating, setCouponValidating] = useState(false);
   const [coupon, setCoupon] = useState<ValidatedBillCoupon | null>(null);
   const [applyDiscount, setApplyDiscount] = useState(false);
@@ -147,7 +149,7 @@ export function WalkInBillingPageView() {
     setServiceGender('');
     setCategoryId('');
     setCart([]);
-    setStylistName('');
+    setStylist(null);
     setApplyDiscount(false);
     setDiscountAmount('');
     setDiscountMode('amount');
@@ -199,6 +201,7 @@ export function WalkInBillingPageView() {
     Boolean(salonId) &&
     Boolean(customer) &&
     Boolean(serviceGender) &&
+    Boolean(selectedStylist) &&
     cart.length > 0 &&
     preview.total >= 0 &&
     !settle.isPending &&
@@ -239,6 +242,7 @@ export function WalkInBillingPageView() {
                 setCoupon(null);
                 setCouponValidating(false);
                 setChosenSalonId(id);
+                setStylist(null);
                 setLoyaltyInput('');
                 setCart([]);
                 setCategoryId('');
@@ -290,8 +294,8 @@ export function WalkInBillingPageView() {
           onAddService={addService}
           onChangeQty={changeQty}
           onRemove={removeLine}
-          stylistName={stylistName}
-          onStylistNameChange={setStylistName}
+          stylist={selectedStylist}
+          onStylistChange={setStylist}
           applyDiscount={applyDiscount}
           onApplyDiscountChange={setApplyDiscount}
           discountAmount={discountAmount}
@@ -354,7 +358,7 @@ export function WalkInBillingPageView() {
           isPaying={settle.isPending}
           onReset={resetForm}
           onPay={() => {
-            if (!canPay || !customer || !salonId || cart.length === 0) return;
+            if (!canPay || !customer || !salonId || !selectedStylist || cart.length === 0) return;
             settle.mutate({
               loyaltyPoints: loyaltyPoints || undefined,
               expectedTotal: payablePreview.total,
@@ -375,9 +379,7 @@ export function WalkInBillingPageView() {
               serviceGender: serviceGender as Gender,
               couponCode: coupon?.couponCode,
               discount: preview.discount > 0 ? preview.discount : undefined,
-              notes: stylistName.trim()
-                ? `Stylist: ${stylistName.trim()}`
-                : null,
+              notes: `Stylist: ${stylistFullName(selectedStylist)}`,
               items: cart.map((line) => ({
                 itemType: 'SERVICE' as const,
                 serviceId: line.serviceId,
@@ -387,6 +389,7 @@ export function WalkInBillingPageView() {
             });
           }}
         />
+        {customer && cart.length > 0 && !selectedStylist && <p role="status" className="text-sm text-text-secondary">Select a stylist from the staff suggestions to enable payment.</p>}
         {!customer || cart.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border px-4 py-3">
             <SectionEmptyState
