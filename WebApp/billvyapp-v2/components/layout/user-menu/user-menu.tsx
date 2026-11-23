@@ -35,7 +35,7 @@ export function UserMenu({ user }: UserMenuProps) {
   const displayName = user
     ? formatFullName(user) !== '-'
       ? formatFullName(user)
-      : user.email.split('@')[0]
+      : (user.email?.split('@')[0] || 'Account')
     : 'Account';
   const roleLabel = user ? ROLE_LABELS[user.role] : 'Guest';
 

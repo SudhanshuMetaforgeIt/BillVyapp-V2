@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsDate,
   IsEmail,
@@ -25,10 +25,14 @@ export class CreateCustomerDto {
   @MaxLength(100)
   lastName: string;
 
-  @ApiProperty({ example: 'riya.kapoor@example.com' })
+  @ApiPropertyOptional({ example: 'riya.kapoor@example.com', nullable: true })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() || null : value,
+  )
+  @IsOptional()
   @IsEmail()
   @MaxLength(191)
-  email: string;
+  email?: string | null;
 
   @IsIndianMobileNumber()
   phone: string;

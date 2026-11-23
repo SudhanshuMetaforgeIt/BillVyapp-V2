@@ -68,7 +68,7 @@ function PersonalForm({ customer }: { customer: Customer }) {
   const [form, setForm] = useState({
     firstName: customer.firstName,
     lastName: customer.lastName,
-    email: customer.email,
+    email: customer.email ?? "",
     phone: customer.phone,
     dateOfBirth: customer.dateOfBirth?.slice(0, 10) ?? "",
     gender: customer.gender ?? "",

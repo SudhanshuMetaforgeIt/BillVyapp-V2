@@ -52,7 +52,7 @@ export function CustomerDetailsSection({
               {formatFullName(selected)}
             </p>
             <p className="text-sm text-text-secondary">
-              {formatPhone(selected.phone)} · {selected.email}
+              {formatPhone(selected.phone)}{selected.email ? ` · ${selected.email}` : ''}
             </p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={onClear}>

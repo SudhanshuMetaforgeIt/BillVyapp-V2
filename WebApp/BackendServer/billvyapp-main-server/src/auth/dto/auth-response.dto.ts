@@ -9,7 +9,7 @@ export class AuthUserDto {
   @ApiProperty() id: string;
   @ApiProperty() firstName: string;
   @ApiProperty() lastName: string;
-  @ApiProperty() email: string;
+  @ApiProperty({ nullable: true }) email: string | null;
   @ApiProperty({ nullable: true, example: '9876543210' }) phone: string | null;
   @ApiProperty({ example: 'ADMIN' }) role: string;
   @ApiProperty({ nullable: true }) franchiseId: string | null;

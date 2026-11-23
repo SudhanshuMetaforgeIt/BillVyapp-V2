@@ -55,7 +55,7 @@ function toProfileUser(
     id: me.id,
     firstName: me.firstName,
     lastName: me.lastName,
-    email: me.email,
+    email: me.email ?? '',
     phone: me.phone ?? detail?.phone ?? null,
     profilePhoto: me.profilePhoto ?? detail?.profilePhoto ?? null,
     role,

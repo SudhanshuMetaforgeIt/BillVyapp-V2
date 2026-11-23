@@ -669,11 +669,11 @@ export class NotificationsService {
       },
     });
 
-    return users.map((u) => ({
+    return users.flatMap((u) => u.email ? [{
       id: u.id,
       email: u.email,
       role: u.role.code as RoleCode,
-    }));
+    }] : []);
   }
 
   private salonScopeFilter(user: AuthenticatedUser): Record<string, unknown> {

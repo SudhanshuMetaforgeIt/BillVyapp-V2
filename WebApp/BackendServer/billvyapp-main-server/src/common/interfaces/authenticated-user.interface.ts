@@ -8,7 +8,7 @@ import type { JwtTokenType } from '../../auth/auth.constants';
  */
 export interface AuthenticatedUser {
   userId: string;
-  email: string;
+  email: string | null;
   role: RoleCode;
   franchiseId: string | null;
   salonId: string | null;

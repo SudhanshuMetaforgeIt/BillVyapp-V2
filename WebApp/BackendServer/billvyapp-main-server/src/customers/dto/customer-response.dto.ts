@@ -7,7 +7,7 @@ export class CustomerResponseDto {
   @ApiProperty({ example: 'CUST-A1B2C3D4' }) customerCode: string;
   @ApiProperty() firstName: string;
   @ApiProperty() lastName: string;
-  @ApiProperty() email: string;
+  @ApiPropertyOptional({ nullable: true }) email: string | null;
   @ApiProperty() phone: string;
   @ApiPropertyOptional({ nullable: true }) profilePhoto: string | null;
   @ApiPropertyOptional({ nullable: true, type: String, format: 'date' })

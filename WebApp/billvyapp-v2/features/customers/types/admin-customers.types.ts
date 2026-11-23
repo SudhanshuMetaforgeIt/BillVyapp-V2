@@ -27,7 +27,7 @@ export type CustomerItem = {
   joinedDate: string;
   rawCreatedAt: string;
   phone: string;
-  email: string;
+  email: string | null;
   branchName: string;
   salonId?: string | null;
   totalBills: number;

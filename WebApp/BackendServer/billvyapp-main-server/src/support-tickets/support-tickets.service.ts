@@ -338,7 +338,7 @@ export class SupportTicketsService {
     const record = this.toRecord(created as TicketRow);
     await this.notifications.notifySupportTicketOpened({
       actorUserId: user.userId,
-      actorEmail: user.email ?? created.createdBy.email,
+      actorEmail: user.email ?? created.createdBy.email ?? '',
       actorName: record.customerName,
       ticketId: record.id,
       ticketNumber: (created as TicketRow).ticketNumber,

@@ -258,7 +258,7 @@ export class AdminReportsService {
           generatedOn: new Date().toISOString(),
           generatedBy: actor
             ? `${actor.firstName} ${actor.lastName}`.trim()
-            : user.email,
+            : user.email ?? user.userId,
           stats: {
             totalRevenue: aggregates.totalRevenue,
             totalBills: bills.length,
@@ -435,7 +435,7 @@ export class AdminReportsService {
       timeZone,
       interval,
       generatedOn: new Date().toISOString(),
-      generatedBy: user.email,
+      generatedBy: user.email ?? user.userId,
       stats: {
         totalRevenue: 0,
         totalBills: 0,

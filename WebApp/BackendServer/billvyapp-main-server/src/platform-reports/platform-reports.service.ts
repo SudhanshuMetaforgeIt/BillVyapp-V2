@@ -90,7 +90,7 @@ type ReportRow = {
     id: string;
     firstName: string;
     lastName: string;
-    email: string;
+    email: string | null;
   };
   franchise: { id: string; name: string } | null;
 };

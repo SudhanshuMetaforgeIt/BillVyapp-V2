@@ -52,7 +52,7 @@ type UserRecord = {
   salonId: string | null;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   profilePhoto: string | null;
   salary: { toString(): string } | string | number | null;

@@ -4,12 +4,12 @@ import { ForbiddenException } from '@nestjs/common';
  * A future OTP/OAuth verification flow must authorize and commit changes separately.
  */
 export function assertUnchangedLoginIdentifiers(
-  current: { email: string; phone: string | null },
-  proposed: { email?: string; phone?: string | null },
+  current: { email: string | null; phone: string | null },
+  proposed: { email?: string | null; phone?: string | null },
 ): void {
   if (
     (proposed.email !== undefined &&
-      proposed.email !== current.email.trim().toLowerCase()) ||
+      proposed.email !== (current.email?.trim().toLowerCase() ?? null)) ||
     (proposed.phone !== undefined && proposed.phone !== current.phone)
   ) {
     throw new ForbiddenException({

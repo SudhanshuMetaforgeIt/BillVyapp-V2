@@ -200,6 +200,17 @@ describe('CustomersService', () => {
     );
   });
 
+  it.each([undefined, null, '', '   '])('stores missing email as NULL (%s) and never looks up a null email', async email => {
+    prisma.user.create.mockResolvedValue({ id: 'user-a' });
+    const row = customerRow();
+    prisma.customer.create.mockResolvedValue({ ...row, user: { ...row.user, email: null } });
+    const result = await service.create(manager, { ...createDto, email }, ctx);
+    expect(firstMockArg<{ data: { email: unknown } }>(prisma.user.create).data.email).toBeNull();
+    expect(result.email).toBeNull();
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(1);
+    expect(prisma.user.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { phone: '+919876543210' } }));
+  });
+
   it('records the creating franchise so new customers are visible before their first bill', async () => {
     prisma.user.create.mockResolvedValue({ id: 'user-a' });
     prisma.customer.create.mockResolvedValue(customerRow());

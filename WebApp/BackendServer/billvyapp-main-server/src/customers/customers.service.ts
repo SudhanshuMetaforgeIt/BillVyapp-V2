@@ -91,7 +91,7 @@ type CustomerRow = {
     id: string;
     firstName: string;
     lastName: string;
-    email: string;
+    email: string | null;
     phone: string | null;
     profilePhoto: string | null;
     isActive: boolean;
@@ -105,7 +105,7 @@ export type CustomerRecord = {
   customerCode: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string;
   profilePhoto: string | null;
   dateOfBirth: Date | null;
@@ -209,7 +209,7 @@ export class CustomersService {
       actor.franchiseId,
       actor.salonId,
     ))!;
-    const email = dto.email.trim().toLowerCase();
+    const email = dto.email?.trim().toLowerCase() || null;
     const firstName = trimRequired(dto.firstName);
     const lastName = trimRequired(dto.lastName);
     const profilePhoto = null;
@@ -226,10 +226,10 @@ export class CustomersService {
           role: { select: { code: true } },
         },
       }),
-      this.prisma.user.findUnique({
+      email ? this.prisma.user.findUnique({
         where: { email },
         select: { id: true, phone: true },
-      }),
+      }) : Promise.resolve(null),
       this.prisma.role.findUnique({
         where: { code: RoleCode.CUSTOMER },
         select: { id: true, isActive: true },
@@ -308,7 +308,7 @@ export class CustomersService {
     const userData: {
       firstName?: string;
       lastName?: string;
-      email?: string;
+      email?: string | null;
       phone?: string;
       profilePhoto?: string | null;
     } = {};
@@ -324,7 +324,7 @@ export class CustomersService {
       userData.lastName = trimRequired(dto.lastName);
     }
     if (dto.email !== undefined) {
-      userData.email = dto.email.trim().toLowerCase();
+      userData.email = dto.email?.trim().toLowerCase() || null;
     }
     if (dto.phone !== undefined) {
       userData.phone =
@@ -448,7 +448,7 @@ export class CustomersService {
     roleId: string;
     firstName: string;
     lastName: string;
-    email: string;
+    email: string | null;
     phone: string;
     profilePhoto: string | null;
     dateOfBirth: Date | null;

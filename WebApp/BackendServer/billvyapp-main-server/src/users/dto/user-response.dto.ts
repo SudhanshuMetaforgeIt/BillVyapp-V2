@@ -21,7 +21,7 @@ export class UserResponseDto {
   salon?: UserSalonSummaryDto | null;
   @ApiProperty() firstName: string;
   @ApiProperty() lastName: string;
-  @ApiProperty() email: string;
+  @ApiProperty({ nullable: true }) email: string | null;
   @ApiPropertyOptional({ nullable: true }) phone: string | null;
   @ApiPropertyOptional({ nullable: true }) profilePhoto: string | null;
   @ApiPropertyOptional({

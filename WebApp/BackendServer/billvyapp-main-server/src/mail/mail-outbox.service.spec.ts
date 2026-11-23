@@ -6,6 +6,9 @@ jest.mock('../prisma/prisma.service', () => ({ PrismaService: class {} }));
 
 describe('Durable email outbox', () => {
   const prisma = {
+    $queryRaw: jest.fn(),
+    $executeRaw: jest.fn(),
+    bill: { findUnique: jest.fn() },
     $transaction: jest.fn(),
     emailOutbox: {
       findUnique: jest.fn(),
@@ -66,6 +69,18 @@ describe('Durable email outbox', () => {
     expect(graph.send.mock.invocationCallOrder[0]).toBeLessThan(
       prisma.emailOutbox.update.mock.invocationCallOrder[0],
     );
+  });
+
+  it('does not queue a bill email when the customer has no email address', async () => {
+    prisma.$queryRaw.mockResolvedValue([{ id: 'bill-no-email' }]);
+    prisma.bill.findUnique.mockResolvedValue({
+      id: 'bill-no-email', status: 'COMPLETED', updatedAt: new Date(), emailQueuedAt: null,
+      customer: { user: { email: null } },
+    });
+    await (service as unknown as { captureBills(): Promise<void> }).captureBills();
+    expect(prisma.emailOutbox.upsert).not.toHaveBeenCalled();
+    expect(graph.send).not.toHaveBeenCalled();
+    expect(prisma.$executeRaw).toHaveBeenCalled();
   });
   it('never captures WhatsApp notifications as emails', async () => {
     prisma.notification.findUnique.mockResolvedValue({ id: 'wa-1', channel: 'WHATSAPP', status: 'QUEUED', createdAt: new Date(), recipient: '+919000000001' });

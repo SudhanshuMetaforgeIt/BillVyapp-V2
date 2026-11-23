@@ -3286,8 +3286,8 @@
         },
         "email": {
           "kind": "string",
-          "optional": false,
-          "nullable": false,
+          "optional": true,
+          "nullable": true,
           "rules": [
             {
               "name": "IsEmail",
@@ -3390,7 +3390,7 @@
         "email": {
           "kind": "string",
           "optional": true,
-          "nullable": false,
+          "nullable": true,
           "rules": [
             {
               "name": "IsEmail",

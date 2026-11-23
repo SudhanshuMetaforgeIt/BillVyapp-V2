@@ -14,7 +14,7 @@ export interface AuthUser {
   dateFormat?: string;
   timeFormat?: string;
   id: string;
-  email: string;
+  email: string | null;
   firstName: string;
   lastName: string;
   role: RoleCode;

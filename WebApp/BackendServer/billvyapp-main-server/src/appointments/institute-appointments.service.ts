@@ -186,6 +186,7 @@ export class InstituteAppointmentsService {
           },
         });
         for (const recipient of valid) {
+          if (!recipient.email) continue;
           const id = randomUUID(),
             subject = `${salon.franchise.name}: ${number} — ${dto.studentCount} students`;
           await tx.notification.create({

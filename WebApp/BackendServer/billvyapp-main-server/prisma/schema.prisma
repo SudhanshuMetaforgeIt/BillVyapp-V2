@@ -277,7 +277,7 @@ model User {
   salonId                 String?    @db.VarChar(36)
   firstName               String     @db.VarChar(100)
   lastName                String     @db.VarChar(100)
-  email                   String     @unique @db.VarChar(191)
+  email                   String?    @unique @db.VarChar(191)
   /// Canonical international phone number including the calling code (E.164).
   /// API layer must enforce ^[0-9]{10}$ before persisting.
   phone                   String?    @unique @db.VarChar(16)

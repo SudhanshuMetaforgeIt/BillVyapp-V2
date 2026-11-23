@@ -108,7 +108,7 @@ export class PasswordResetService {
       this.digest('version', eligible ? user.passwordHash : ''),
       this.digest('code', `${challengeId}:${code}`),
     );
-    if (!prepared || !eligible) return;
+    if (!prepared || !eligible || !user.email) return;
     // Plaintext OTP exists only in memory and the email; never in MySQL, Redis, logs, job data, or API responses.
     await this.mail.send({
       recipient: user.email,
@@ -151,6 +151,7 @@ export class PasswordResetService {
     if (
       !user?.isActive ||
       !user.role.isActive ||
+      !user.email ||
       user.email.trim().toLowerCase() !== record.email ||
       this.digest('version', user.passwordHash) !== record.version
     )
@@ -165,6 +166,7 @@ export class PasswordResetService {
       ))
     )
       throw new UnauthorizedException(INVALID_RESET);
+    const recipientEmail = user.email;
     await this.prisma.$transaction(async (tx) => {
       const updated = await tx.user.updateMany({
         where: {
@@ -195,7 +197,7 @@ export class PasswordResetService {
       await tx.emailOutbox.create({
         data: {
           eventKey: `password-reset:${dto.challengeId}:completed`,
-          recipient: user.email,
+          recipient: recipientEmail,
           subject: 'Your BillVyApp password was changed',
           html: '<html><body><h2>Password changed</h2><p>Your BillVyApp password has been reset. All previous sessions have been signed out.</p><p>If you did not make this change, contact your administrator immediately.</p></body></html>',
         },

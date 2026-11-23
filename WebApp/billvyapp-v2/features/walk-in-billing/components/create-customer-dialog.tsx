@@ -77,7 +77,6 @@ export function CreateCustomerDialog({
     !phoneError &&
     Boolean(gender) && firstNameResult.success &&
     lastNameResult.success &&
-    email.trim().length > 0 &&
     customerPhoneSchema.safeParse(normalizedPhone).success;
 
   return (
@@ -124,7 +123,7 @@ export function CreateCustomerDialog({
             create.mutate({
               firstName: firstName.trim(),
               lastName: lastName.trim(),
-              email: email.trim(),
+              email: email.trim() || null,
               phone: normalizedPhone,
               gender,
             });
@@ -157,7 +156,7 @@ export function CreateCustomerDialog({
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="walkin-email">Email</Label>
+            <Label htmlFor="walkin-email">Email (optional)</Label>
             <Input
               id="walkin-email"
               type="email"

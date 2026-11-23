@@ -16,7 +16,7 @@ export type WalkInCustomer = {
   customerCode: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string;
   gender: WalkInCustomerGender;
   isActive: boolean;
@@ -25,7 +25,7 @@ export type WalkInCustomer = {
 export type CreateCustomerPayload = {
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string;
   gender: WalkInCustomerGender;
 };

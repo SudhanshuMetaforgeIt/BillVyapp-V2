@@ -25,7 +25,7 @@ type RawCustomer = {
   customerCode: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string;
   profilePhoto?: string | null;
   dateOfBirth?: string | null;

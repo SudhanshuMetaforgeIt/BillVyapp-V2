@@ -143,6 +143,11 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
             (bill.emailQueuedAt && bill.emailQueuedAt >= bill.updatedAt)
           )
             return;
+          if (!bill.customer.user.email) {
+            // No recipient: mark this revision handled without queuing an email.
+            await tx.$executeRaw`UPDATE bills SET emailQueuedAt = updatedAt WHERE id = ${bill.id}`;
+            return;
+          }
           const message = billEmail(bill);
           const hash = createHash('sha256')
             .update(JSON.stringify(message))
@@ -154,6 +159,7 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
             create: {
               eventKey: key,
               ...message,
+              recipient: bill.customer.user.email,
               ...(!isEmail(message.recipient)
                 ? {
                     status: 'FAILED',
