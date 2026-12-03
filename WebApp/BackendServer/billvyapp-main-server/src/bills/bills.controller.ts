@@ -1,3 +1,6 @@
+import { InvoicePdfService } from '../invoices/invoice-pdf.service';
+import { invoiceFileName } from '../invoices/invoice-pdf';
+import { Header, StreamableFile } from '@nestjs/common';
 import {
   ValidateBillCouponDto,
   ValidatedBillCouponDto,
@@ -62,7 +65,10 @@ const BILL_STATUS_ROLES = [
 @ApiForbiddenResponse({ description: 'Insufficient role for this operation' })
 @Controller('bills')
 export class BillsController {
-  constructor(private readonly billsService: BillsService) {}
+  constructor(
+    private readonly billsService: BillsService,
+    private readonly invoices: InvoicePdfService,
+  ) {}
 
   @Get()
   @Roles(...BILL_READ_ROLES)
@@ -130,6 +136,20 @@ export class BillsController {
     @Body() dto: ValidateBillCouponDto,
   ) {
     return this.billsService.validateCoupon(user, dto);
+  }
+
+  @Get(':id/pdf')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...BILL_READ_ROLES)
+  async pdf(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    const bill = await this.billsService.findOne(user, id);
+    return new StreamableFile(await this.invoices.generate(id), {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${invoiceFileName(bill.billNumber)}"`,
+    });
   }
 
   @Get(':id')

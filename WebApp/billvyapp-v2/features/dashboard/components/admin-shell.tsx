@@ -12,6 +12,7 @@ type AdminShellProps = {
 };
 
 const PAGE_META: Record<string, { title: string; subtitle?: string }> = {
+  [ROUTES.dashboard.admin.salonPhotos]: { title: 'Salon Photos', subtitle: 'Manage salon photos and invoice logos.' },
   [ROUTES.dashboard.admin.appointments]: { title: 'Appointments', subtitle: 'Manage appointment requests across your locations.' },
   [ROUTES.dashboard.admin.expenses]: { title: 'Expenses & Purchases', subtitle: 'Manage expenses, purchases and vendors across your business and branches.' },
   [ROUTES.dashboard.admin.root]: {

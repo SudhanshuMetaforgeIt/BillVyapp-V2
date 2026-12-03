@@ -853,6 +853,7 @@ model StockMovement {
 
 /// Invoice document. The table is deliberately named "bills" (not invoices).
 model Bill {
+  invoiceBranding Json?
   appointmentId String? @unique @db.VarChar(36)
   appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   serviceGender Gender
@@ -1208,7 +1209,17 @@ model Notification {
 }
 
 /// Durable mail delivery. UNKNOWN requires reconciliation before manual retry.
+model InvoiceLogo {
+  ownerKey String @id @db.VarChar(64)
+  png Bytes @db.MediumBlob
+  updatedAt DateTime @updatedAt
+
+  @@map("invoice_logos")
+}
+
 model EmailOutbox {
+  invoicePdf Bytes? @db.MediumBlob
+  invoiceFileName String? @db.VarChar(100)
   id String @id @default(uuid()) @db.VarChar(36)
   eventKey String @unique @db.VarChar(191)
   notificationId String? @unique @db.VarChar(36)

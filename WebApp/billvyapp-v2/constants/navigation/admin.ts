@@ -1,4 +1,5 @@
 import {
+  Images,
   CalendarDays,
   BarChart2,
   Bell,
@@ -47,6 +48,7 @@ export const ADMIN_NAVIGATION: NavSection[] = [
         href: `${base}/salons`,
         icon: Store,
       },
+      { id: 'salon-photos', label: 'Salon Photos', href: `${base}/salon-photos`, icon: Images },
       {
         id: 'services',
         label: 'Services',

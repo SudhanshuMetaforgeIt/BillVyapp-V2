@@ -44,11 +44,12 @@ describe('role navigation', () => {
     expect(links.some((href) => href.includes('/audit'))).toBe(false);
   });
 
-  it('adds the Salon Photos sidebar entry only for managers', () => {
+  it('adds Salon Photos for admins and managers with separate routes', () => {
     for (const role of ['SUPER_ADMIN', 'ADMIN', 'STAFF', 'CUSTOMER'] as const) {
       expect(hrefs(role)).not.toContain(ROUTES.dashboard.manager.salonPhotos);
       expect(hrefs(role)).not.toContain(ROUTES.dashboard.manager.salonLocation);
     }
+    expect(hrefs('ADMIN')).toContain(ROUTES.dashboard.admin.salonPhotos);
     expect(navigationForRole('MANAGER').flatMap((section) => section.items).find((item) => item.href === ROUTES.dashboard.manager.salonPhotos)?.label).toBe('Salon Photos');
   });
 

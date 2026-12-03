@@ -1,3 +1,5 @@
+import { InvoicePdfService } from '../invoices/invoice-pdf.service';
+import { renderInvoicePdf, invoiceFileName } from '../invoices/invoice-pdf';
 import {
   Injectable,
   Logger,
@@ -23,6 +25,7 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly graph: GraphMailService,
     private readonly config: ConfigService,
+    private readonly invoices: InvoicePdfService,
   ) {}
 
   onModuleInit() {
@@ -56,7 +59,13 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
         },
       },
     });
-    if (!n || n.channel === 'WHATSAPP' || n.status === 'CANCELLED' || n.createdAt < this.startAt()) return;
+    if (
+      !n ||
+      n.channel === 'WHATSAPP' ||
+      n.status === 'CANCELLED' ||
+      n.createdAt < this.startAt()
+    )
+      return;
     // Email channel has an explicit recipient; other channels resolve a verified database identity.
     const recipient =
       n.channel === 'EMAIL'
@@ -148,9 +157,11 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
             await tx.$executeRaw`UPDATE bills SET emailQueuedAt = updatedAt WHERE id = ${bill.id}`;
             return;
           }
-          const message = billEmail(bill);
+          const brand = await this.invoices.branding(tx, bill);
+          const invoicePdf = await renderInvoicePdf(bill, brand);
+          const message = billEmail(bill, brand.name);
           const hash = createHash('sha256')
-            .update(JSON.stringify(message))
+            .update(JSON.stringify({ bill, brand }))
             .digest('hex');
           const key = `bill:${bill.id}:${hash}`;
           await tx.emailOutbox.upsert({
@@ -159,6 +170,8 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
             create: {
               eventKey: key,
               ...message,
+              invoicePdf: new Uint8Array(invoicePdf),
+              invoiceFileName: invoiceFileName(bill.billNumber),
               recipient: bill.customer.user.email,
               ...(!isEmail(message.recipient)
                 ? {
@@ -171,7 +184,7 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
           // Do not change updatedAt: this internal marker must not create an endless bill-email loop.
           await tx.$executeRaw`UPDATE bills SET emailQueuedAt = updatedAt WHERE id = ${bill.id}`;
         },
-        { isolationLevel: 'ReadCommitted' },
+        { isolationLevel: 'ReadCommitted', timeout: 30000 },
       );
     }
   }
@@ -247,7 +260,18 @@ export class MailOutboxService implements OnModuleInit, OnModuleDestroy {
     });
     if (!claim.count) return;
     try {
-      await this.graph.send(mail);
+      await this.graph.send({
+        ...mail,
+        attachments: mail.invoicePdf
+          ? [
+              {
+                name: mail.invoiceFileName ?? 'invoice.pdf',
+                contentType: 'application/pdf',
+                contentBytes: Buffer.from(mail.invoicePdf).toString('base64'),
+              },
+            ]
+          : undefined,
+      });
       // If persisting this acknowledgment fails, leave SENDING for reconciliation, never resend.
       await this.prisma.$transaction(async (tx) => {
         await tx.emailOutbox.update({

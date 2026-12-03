@@ -54,83 +54,13 @@ const METHODS: PaymentMethod[] = [
   'OTHER',
 ];
 
-function escapeHtml(value: string) {
-  return value.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
-        c
-      ] ?? c,
-  );
-}
-
-function downloadBillInvoice(bill: Bill) {
-  const summary = billReceiptSummary(bill);
-  const customerName = bill.customer
-    ? formatFullName(bill.customer)
-    : 'Customer';
-  const rows = bill.items
-    .map(
-      (item) =>
-        `<tr>
-          <td>${escapeHtml(item.description ?? item.itemType)}</td>
-          <td style="text-align:right">${item.quantity}</td>
-          <td style="text-align:right">${formatCurrency(item.unitPrice, bill.currency)}</td>
-          <td style="text-align:right">${formatCurrency(item.membershipDiscount ?? 0, bill.currency)}</td>
-          <td style="text-align:right">${formatCurrency(item.taxAmount, bill.currency)}</td>
-          <td style="text-align:right">${formatCurrency(item.total, bill.currency)}</td>
-        </tr>`,
-    )
-    .join('');
-
-  const html = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"/><title>Bill ${escapeHtml(bill.billNumber)}</title>
-<style>
-  body{font-family:Arial,sans-serif;padding:24px;color:#111}
-  h1{font-size:20px;margin:0 0 4px}
-  .meta{color:#555;font-size:12px;margin-bottom:16px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}
-  th{color:#555;font-weight:600}
-  .totals{margin-top:16px;width:280px;margin-left:auto;font-size:13px}
-  .totals div{display:flex;justify-content:space-between;padding:3px 0}
-  .totals .grand{font-weight:700;border-top:1px solid #111;margin-top:6px;padding-top:6px}
-</style></head><body>
-  <h1>Bill ${escapeHtml(bill.billNumber)}</h1>
-  <div class="meta">
-    ${escapeHtml(bill.salon?.name ?? 'Salon')} · ${formatDate(bill.billDate)}<br/>
-    ${escapeHtml(customerName)}${bill.customer?.phone ? ` · ${escapeHtml(bill.customer.phone)}` : ''}<br/>
-    Status: ${bill.status} · Payment: ${bill.paymentStatus}
-    ${bill.enrolledCouponCode ? `<br/>New membership coupon: ${escapeHtml(bill.enrolledCouponCode)}` : ''}
-    ${bill.couponCode ? `<br/>Membership coupon: ${escapeHtml(bill.couponCode)}` : ''}
-  </div>
-  ${bill.notes ? `<p style="white-space:pre-wrap">${escapeHtml(bill.notes)}</p>` : ''}
-  <table>
-    <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Membership discount</th><th style="text-align:right">Tax</th><th style="text-align:right">Total</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
-  <div class="totals">
-    ${summary.map((row) => `<div${row.emphasis ? ' class="grand"' : ''}><span>${escapeHtml(row.label)}</span><span>${formatCurrency(row.amount, bill.currency)}</span></div>`).join('')}
-  </div>
-  <h2 style="font-size:14px;clear:both;padding-top:16px">Payments</h2>
-  <table><thead><tr><th>Method</th><th>Date</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead><tbody>
-    ${bill.payments.map((payment) => `<tr><td>${escapeHtml(billPaymentLabel(payment))}</td><td>${formatDateTime(payment.paymentDate)}</td><td>${escapeHtml(payment.status)}</td><td style="text-align:right">${formatCurrency(payment.amount, bill.currency)}</td></tr>`).join('') || '<tr><td colspan="4">No payments recorded.</td></tr>'}
-  </tbody></table>
-  <script>window.onload=function(){window.print();}</script>
-</body></html>`;
-
-  const blob = new Blob([html], { type: 'text/html' });
+async function downloadBillInvoice(bill: Bill) {
+  const blob = await api.get<Blob>(`/bills/${bill.id}/pdf`, { responseType: 'blob', timeout: 60000 });
   const url = URL.createObjectURL(blob);
-  const win = window.open(url, '_blank', 'noopener,noreferrer');
-  if (!win) {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${bill.billNumber}.html`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  const link = document.createElement('a'); link.href = url;
+  link.download = `invoice-${bill.billNumber.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60)}.pdf`;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 export function BillRecordDialog({
@@ -163,6 +93,10 @@ export function BillRecordDialog({
     },
   });
 
+  const download = useMutation({ mutationFn: downloadBillInvoice,
+    onSuccess: () => toast.success('Invoice PDF downloaded'),
+    onError: () => toast.error('Invoice could not be downloaded. Please try again.'),
+  });
   const b = bill.data;
   const nextStatuses =
     b && !readOnly && can(user, 'bills.status') ? BILL_NEXT_STATUSES[b.status] : [];
@@ -216,13 +150,11 @@ export function BillRecordDialog({
               size="sm"
               variant="outline"
               className="ml-auto gap-1.5"
-              onClick={() => {
-                downloadBillInvoice(b);
-                toast.success('Opening bill for download / print');
-              }}
+              disabled={download.isPending}
+              onClick={() => download.mutate(b)}
             >
               <Download className="size-3.5" />
-              Download
+              {download.isPending ? 'Preparing PDF...' : 'Download PDF'}
             </Button>
           </div>
 

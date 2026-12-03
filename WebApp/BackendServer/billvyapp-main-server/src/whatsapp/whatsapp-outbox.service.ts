@@ -1,3 +1,4 @@
+import { BillWhatsAppService } from './bill-whatsapp.service';
 import {
   BadRequestException,
   Injectable,
@@ -22,18 +23,32 @@ export class WhatsAppOutboxService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly provider: SparklebotService,
     private readonly config: ConfigService,
+    private readonly bills: BillWhatsAppService,
   ) {}
+  private appointmentsEnabled() {
+    return appointmentWhatsAppSettings(
+      Object.fromEntries(
+        APPOINTMENT_WHATSAPP_ENV_KEYS.map((key) => [key, this.config.get(key)]),
+      ),
+    ).enabled;
+  }
   private enabled() {
     return (
-      appointmentWhatsAppSettings(
-        Object.fromEntries(
-          APPOINTMENT_WHATSAPP_ENV_KEYS.map((key) => [
-            key,
-            this.config.get(key),
-          ]),
-        ),
-      ).enabled && this.provider.enabled
+      this.provider.enabled &&
+      (this.appointmentsEnabled() || this.bills.settings().enabled)
     );
+  }
+  private allowedTypes() {
+    const types: string[] = [];
+    if (this.appointmentsEnabled()) types.push('INSTITUTE_WHATSAPP_');
+    if (this.bills.settings().enabled) types.push('BILL_WHATSAPP_');
+    return {
+      notification: {
+        OR: types.map((prefix) => ({
+          notificationType: { startsWith: prefix },
+        })),
+      },
+    };
   }
   onModuleInit() {
     if (!this.enabled()) return;
@@ -50,6 +65,7 @@ export class WhatsAppOutboxService implements OnModuleInit, OnModuleDestroy {
     if (this.running || !this.enabled()) return;
     this.running = true;
     try {
+      await this.bills.capture();
       const interrupted = await this.prisma.whatsAppOutbox.findMany({
         where: {
           status: 'SENDING',
@@ -88,7 +104,11 @@ export class WhatsAppOutboxService implements OnModuleInit, OnModuleDestroy {
         });
       }
       const pending = await this.prisma.whatsAppOutbox.findMany({
-        where: { status: 'PENDING', availableAt: { lte: new Date() } },
+        where: {
+          status: 'PENDING',
+          availableAt: { lte: new Date() },
+          ...this.allowedTypes(),
+        },
         orderBy: [{ availableAt: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
         select: { id: true },
         take: 20,
@@ -105,10 +125,18 @@ export class WhatsAppOutboxService implements OnModuleInit, OnModuleDestroy {
     if (!this.enabled()) return;
     const row = await this.prisma.whatsAppOutbox.findUnique({
       where: { id },
-      include: { notification: { select: { status: true } } },
+      include: {
+        notification: { select: { status: true, notificationType: true } },
+      },
     });
     if (!row || row.status !== 'PENDING' || row.availableAt > new Date())
       return;
+    const type = row.notification.notificationType;
+    if (type.startsWith('BILL_WHATSAPP_')) {
+      if (!this.bills.settings().enabled) return;
+    } else if (type.startsWith('INSTITUTE_WHATSAPP_')) {
+      if (!this.appointmentsEnabled()) return;
+    } else return;
     if (
       ['CANCELLED', 'SENT', 'DELIVERED', 'READ'].includes(
         row.notification.status,
@@ -123,6 +151,7 @@ export class WhatsAppOutboxService implements OnModuleInit, OnModuleDestroy {
     // Preserve event order per recipient, including earlier events awaiting a safe retry.
     const earlier = await this.prisma.whatsAppOutbox.findFirst({
       where: {
+        ...this.allowedTypes(),
         recipient: row.recipient,
         status: { in: ['PENDING', 'SENDING'] },
         OR: [

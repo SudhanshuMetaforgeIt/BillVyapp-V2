@@ -152,6 +152,10 @@ export const ACCESS_POLICY: Readonly<
     RoleCode.MANAGER,
     RoleCode.STAFF,
   ],
+  'BillsController.pdf': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN, RoleCode.MANAGER, RoleCode.STAFF, RoleCode.CUSTOMER],
+  'InvoiceLogosController.get': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN, RoleCode.MANAGER],
+  'InvoiceLogosController.upload': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN, RoleCode.MANAGER],
+  'InvoiceLogosController.remove': [RoleCode.SUPER_ADMIN, RoleCode.ADMIN, RoleCode.MANAGER],
   'BillsController.findOne': [
     RoleCode.SUPER_ADMIN,
     RoleCode.ADMIN,

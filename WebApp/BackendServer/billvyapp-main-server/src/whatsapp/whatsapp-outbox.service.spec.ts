@@ -3,8 +3,10 @@ import { WhatsAppOutboxService } from './whatsapp-outbox.service';
 import { WhatsAppDeliveryError } from './sparklebot.service';
 jest.mock('../prisma/prisma.service', () => ({ PrismaService: class {} }));
 
+const objectContaining = (value: Record<string, unknown>) =>
+  expect.objectContaining(value) as Record<string, unknown>;
 describe('Durable WhatsApp delivery', () => {
-  function setup() {
+  function setup(appointmentsEnabled = true) {
     const row = {
       id: 'outbox',
       notificationId: 'notification',
@@ -16,7 +18,10 @@ describe('Durable WhatsApp delivery', () => {
       templateName: 'billvy_group_appointment_booked',
       language: 'en_IN',
       bodyFields: ['Booking', 'Institute'],
-      notification: { status: 'QUEUED' },
+      notification: {
+        status: 'QUEUED',
+        notificationType: 'INSTITUTE_WHATSAPP_BOOKED',
+      },
     };
     const prisma = {
       whatsAppOutbox: {
@@ -36,30 +41,37 @@ describe('Durable WhatsApp delivery', () => {
       enabled: true,
       sendTemplate: jest.fn().mockResolvedValue('wamid.accepted'),
     };
+    const bills = {
+      settings: jest.fn().mockReturnValue({ enabled: false }),
+      capture: jest.fn(),
+    };
     const service = new WhatsAppOutboxService(
       prisma as never,
       provider as never,
-      new ConfigService({ WHATSAPP_APPOINTMENTS_ENABLED: 'true' }),
+      new ConfigService({
+        WHATSAPP_APPOINTMENTS_ENABLED: String(appointmentsEnabled),
+      }),
+      bills as never,
     );
-    return { row, prisma, provider, service };
+    return { row, prisma, provider, service, bills };
   }
   it('marks SENT after provider acceptance and stores the reference without claiming delivery', async () => {
     const { service, provider, prisma } = setup();
     await service.deliver('outbox');
     expect(provider.sendTemplate).toHaveBeenCalledWith(
-      expect.objectContaining({ phone: '+919000000001', language: 'en_IN' }),
+      objectContaining({ phone: '+919000000001', language: 'en_IN' }),
     );
     expect(prisma.whatsAppOutbox.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      objectContaining({
+        data: objectContaining({
           status: 'SENT',
           providerReference: 'wamid.accepted',
         }),
       }),
     );
     expect(prisma.notification.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      objectContaining({
+        data: objectContaining({
           status: 'SENT',
           provider: 'sparklebot',
         }),
@@ -100,8 +112,8 @@ describe('Durable WhatsApp delivery', () => {
       provider.sendTemplate.mockRejectedValue(error);
       await service.deliver('outbox');
       expect(prisma.whatsAppOutbox.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({ status: 'UNKNOWN' }),
+        objectContaining({
+          data: objectContaining({ status: 'UNKNOWN' }),
         }),
       );
       expect(provider.sendTemplate).toHaveBeenCalledTimes(1);
@@ -112,10 +124,10 @@ describe('Durable WhatsApp delivery', () => {
     provider.sendTemplate.mockRejectedValue(new WhatsAppDeliveryError(true));
     await service.deliver('outbox');
     expect(prisma.whatsAppOutbox.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      objectContaining({
+        data: objectContaining({
           status: 'PENDING',
-          availableAt: expect.any(Date),
+          availableAt: expect.any(Date) as Date,
         }),
       }),
     );
@@ -126,8 +138,8 @@ describe('Durable WhatsApp delivery', () => {
     provider.sendTemplate.mockRejectedValue(new WhatsAppDeliveryError(true));
     await service.deliver('outbox');
     expect(prisma.whatsAppOutbox.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'FAILED' }),
+      objectContaining({
+        data: objectContaining({ status: 'FAILED' }),
       }),
     );
   });
@@ -154,9 +166,9 @@ describe('Durable WhatsApp delivery', () => {
     row.status = 'FAILED';
     await service.retryNotification('notification');
     expect(prisma.whatsAppOutbox.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
+      objectContaining({
         where: { notificationId: 'notification', status: 'FAILED' },
-        data: expect.objectContaining({ status: 'PENDING', attempts: 0 }),
+        data: objectContaining({ status: 'PENDING', attempts: 0 }),
       }),
     );
     row.recipient = '';
@@ -172,6 +184,33 @@ describe('Durable WhatsApp delivery', () => {
     expect(prisma.whatsAppOutbox.findMany).not.toHaveBeenCalled();
     expect(provider.sendTemplate).not.toHaveBeenCalled();
   });
+  it('delivers bill confirmations with appointment notifications disabled', async () => {
+    const { service, bills, provider, row } = setup(false);
+    bills.settings.mockReturnValue({ enabled: true });
+    row.notification.notificationType = 'BILL_WHATSAPP_PAID';
+    await service.deliver('outbox');
+    expect(provider.sendTemplate).toHaveBeenCalledTimes(1);
+  });
+  it('keeps appointment notifications paused when only bills are enabled', async () => {
+    const { service, bills, provider } = setup(false);
+    bills.settings.mockReturnValue({ enabled: true });
+    await service.deliver('outbox');
+    expect(provider.sendTemplate).not.toHaveBeenCalled();
+  });
+  it('does not deliver bill messages when the bill feature is paused', async () => {
+    const { service, provider, row } = setup();
+    row.notification.notificationType = 'BILL_WHATSAPP_PAID';
+    await service.deliver('outbox');
+    expect(provider.sendTemplate).not.toHaveBeenCalled();
+  });
+  it('captures new bills before scanning pending messages', async () => {
+    const { service, bills, prisma } = setup();
+    await service.tick();
+    expect(bills.capture).toHaveBeenCalledTimes(1);
+    expect(bills.capture.mock.invocationCallOrder[0]).toBeLessThan(
+      prisma.whatsAppOutbox.findMany.mock.invocationCallOrder[0],
+    );
+  });
   it('moves stale SENDING records to UNKNOWN for reconciliation', async () => {
     const { service, prisma } = setup();
     prisma.whatsAppOutbox.findMany.mockResolvedValueOnce([
@@ -179,8 +218,8 @@ describe('Durable WhatsApp delivery', () => {
     ]);
     await service.tick();
     expect(prisma.whatsAppOutbox.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'UNKNOWN' }),
+      objectContaining({
+        data: objectContaining({ status: 'UNKNOWN' }),
       }),
     );
   });

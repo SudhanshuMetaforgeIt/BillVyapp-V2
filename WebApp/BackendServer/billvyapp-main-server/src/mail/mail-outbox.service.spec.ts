@@ -1,3 +1,4 @@
+import { InvoicePdfService } from '../invoices/invoice-pdf.service';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { GraphMailService, MailDeliveryError } from './graph-mail.service';
@@ -38,6 +39,7 @@ describe('Durable email outbox', () => {
       prisma as unknown as PrismaService,
       graph as unknown as GraphMailService,
       new ConfigService({ MAIL_START_AT: '2026-10-13T00:00:00Z' }),
+      {} as InvoicePdfService,
     );
     prisma.emailOutbox.findUnique.mockResolvedValue(mail);
     prisma.emailOutbox.updateMany.mockResolvedValue({ count: 1 });
@@ -71,6 +73,11 @@ describe('Durable email outbox', () => {
     );
   });
 
+  it('uses the persisted PDF bytes for delivery', async () => {
+    prisma.emailOutbox.findUnique.mockResolvedValue({ ...mail, invoicePdf: Buffer.from('%PDF-snapshot'), invoiceFileName: 'invoice-b1.pdf' });
+    await service.deliver(mail.id);
+    expect(graph.send).toHaveBeenCalledWith(expect.objectContaining({ attachments: [{ name: 'invoice-b1.pdf', contentType: 'application/pdf', contentBytes: Buffer.from('%PDF-snapshot').toString('base64') }] }));
+  });
   it('does not queue a bill email when the customer has no email address', async () => {
     prisma.$queryRaw.mockResolvedValue([{ id: 'bill-no-email' }]);
     prisma.bill.findUnique.mockResolvedValue({

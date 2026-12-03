@@ -7,6 +7,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { InvoicesModule } from './invoices/invoices.module';
 import { MailModule } from './mail/mail.module';
 
 import configuration from './config/configuration';
@@ -75,6 +76,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 
     PrismaModule,
     MailModule,
+    InvoicesModule,
     RedisModule,
     BullModule.forRootAsync({
       inject: [ConfigService],

@@ -197,7 +197,9 @@ describe('BillsService', () => {
       deleteMany: jest.fn(),
       createMany: jest.fn(),
     },
-    salon: { findUnique: jest.fn() },
+    salon: { findUnique: jest.fn(), findUniqueOrThrow: jest.fn() },
+    invoiceLogo: { findMany: jest.fn() },
+    platformSettings: { findUnique: jest.fn() },
     customer: {
       findUnique: jest.fn(),
       findUniqueOrThrow: jest.fn(),
@@ -336,6 +338,9 @@ describe('BillsService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     prisma.$queryRaw.mockResolvedValue([]);
+    prisma.salon.findUniqueOrThrow.mockResolvedValue({ id: 'salon-a1', franchiseId: 'fr-a', name: 'Original salon', addressLine1: 'Main Road', city: 'Hyderabad', franchise: { name: 'Business', preferences: null } });
+    prisma.invoiceLogo.findMany.mockResolvedValue([]);
+    prisma.platformSettings.findUnique.mockResolvedValue(null);
     prisma.membershipRedemption.groupBy.mockResolvedValue([]);
     prisma.membershipRedemption.aggregate.mockResolvedValue({
       _sum: { quantity: 0 },
@@ -1088,6 +1093,7 @@ describe('BillsService', () => {
     );
 
     expect(result.status).toBe(BillStatus.COMPLETED);
+    expect(prisma.bill.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ invoiceBranding: expect.objectContaining({ version: 1, name: 'Original salon', businessName: 'Business' }) }) }));
     expect(prisma.inventory.update).toHaveBeenCalled();
     const movementArg = firstMockArg<{ data: Record<string, unknown> }>(
       prisma.stockMovement.create,

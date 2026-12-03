@@ -127,6 +127,7 @@ export class GraphMailService {
     recipient: string;
     subject: string;
     html: string;
+    attachments?: { name: string; contentType: string; contentBytes: string }[];
   }): Promise<void> {
     if (!this.deliveryEnabled)
       throw new MailDeliveryError('Email sending is paused');
@@ -135,7 +136,10 @@ export class GraphMailService {
       !isEmail(input.recipient) ||
       input.recipient.length > 191 ||
       input.subject.length > 255 ||
-      Buffer.byteLength(input.html) > 1000000
+      Buffer.byteLength(input.html) > 1000000 ||
+      input.attachments?.some(
+        (a) => Buffer.byteLength(a.contentBytes, 'base64') >= 3000000,
+      )
     )
       throw new MailDeliveryError('Invalid email recipient or message size');
     const token = await this.accessToken();
@@ -152,6 +156,10 @@ export class GraphMailService {
           },
           body: JSON.stringify({
             message: {
+              attachments: input.attachments?.map((a) => ({
+                '@odata.type': '#microsoft.graph.fileAttachment',
+                ...a,
+              })),
               subject: input.subject,
               body: { contentType: 'HTML', content: input.html },
               toRecipients: [{ emailAddress: { address: input.recipient } }],

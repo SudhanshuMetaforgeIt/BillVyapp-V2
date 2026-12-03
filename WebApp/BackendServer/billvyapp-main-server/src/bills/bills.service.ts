@@ -1,3 +1,4 @@
+import { captureInvoiceBranding } from '../invoices/invoice-branding';
 import { Gender } from '../generated/prisma/enums';
 import { BUSINESS_TAX_SELECT, BusinessTaxSource, serviceTaxRate } from '../common/business-tax';
 import {
@@ -1150,6 +1151,7 @@ export class BillsService {
           where: { id: existing.id },
           data: {
             status: next,
+            ...(current === BillStatus.DRAFT ? { invoiceBranding: await captureInvoiceBranding(tx, existing.salonId) } : {}),
             paidAmount: this.decimalString(paidAmount),
             dueAmount: this.decimalString(dueAmount),
             paymentStatus,

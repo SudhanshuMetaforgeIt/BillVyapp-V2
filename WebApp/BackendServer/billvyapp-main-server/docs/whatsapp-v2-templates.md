@@ -62,3 +62,7 @@ Hi {{1}}, this is a reminder of your appointment at {{2}} on {{3}} at {{4}}. We 
 Hi {{1}}, your {{2}} membership at {{3}} expires on {{4}}. Please contact the salon if you have questions about your membership.
 
 Start with text-only templates. PDF invoice attachments need a document-header template and a separate secure delivery design; existing private Cloudinary bill URLs should not be made public for this integration.
+
+## December 2026 bill trigger activation
+
+Paid-bill text confirmations are now connected and enabled locally. Completed, fully paid bills with a new successful payment after the activation cutoff use `billvy_v2_bill_confirmation`, once per bill, through the durable WhatsApp outbox. Customer WhatsApp numbers fall back to their billing phone. The integration does not attach PDFs. See the repository's `docs/whatsapp-bills.md` for configuration, eligibility, and retry behavior. Other V2 business templates listed above still require their own triggers.

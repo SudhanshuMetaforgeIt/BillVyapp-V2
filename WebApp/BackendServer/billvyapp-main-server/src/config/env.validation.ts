@@ -1,3 +1,4 @@
+import { billWhatsAppSettings } from '../whatsapp/bill-whatsapp.config';
 import { Transform, plainToInstance } from 'class-transformer';
 import {
   IsBoolean,
@@ -201,6 +202,7 @@ class EnvironmentVariables {
 export function validateEnv(config: Record<string, unknown>) {
   sparklebotSettings(config);
   appointmentWhatsAppSettings(config);
+  billWhatsAppSettings(config);
   if (
     config.MAIL_DELIVERY_ENABLED !== undefined &&
     !['true', 'false', ''].includes(config.MAIL_DELIVERY_ENABLED as string)

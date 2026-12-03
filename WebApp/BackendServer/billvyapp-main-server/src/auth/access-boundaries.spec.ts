@@ -1,3 +1,4 @@
+import { InvoicePdfService } from '../invoices/invoice-pdf.service';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Reflector } from '@nestjs/core';
@@ -34,6 +35,7 @@ describe('HTTP access boundaries with signed JWTs and real authorization service
   };
   const sessions = { isActive: jest.fn() };
   const bulk = jest.fn();
+  const invoicePdf = { generate: jest.fn() };
   const scope = new ScopeService(prisma as never);
   const bills = new BillsService(
     prisma as never,
@@ -73,6 +75,7 @@ describe('HTTP access boundaries with signed JWTs and real authorization service
       ],
       providers: [
         JwtStrategy,
+        { provide: InvoicePdfService, useValue: invoicePdf },
         { provide: PrismaService, useValue: prisma },
         { provide: SessionService, useValue: sessions },
         { provide: ConfigService, useValue: { getOrThrow: () => secret } },
@@ -154,6 +157,10 @@ describe('HTTP access boundaries with signed JWTs and real authorization service
       .set('Authorization', 'Bearer ' + token())
       .expect(403);
     expect(res.body).not.toHaveProperty('customerId');
+  });
+  it('denies out-of-scope PDF downloads before generating a document', async () => {
+    await request(app.getHttpServer()).get('/api/bills/' + billId + '/pdf').set('Authorization', 'Bearer ' + token()).expect(403);
+    expect(invoicePdf.generate).not.toHaveBeenCalled();
   });
   it('denies administrative and bulk operations to staff', async () => {
     await request(app.getHttpServer())

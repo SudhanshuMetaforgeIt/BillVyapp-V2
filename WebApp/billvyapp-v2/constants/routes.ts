@@ -37,6 +37,7 @@ export const ROUTES = {
       profile: `/dashboard/${ROLE_SEGMENTS.SUPER_ADMIN}/profile`,
     },
     admin: {
+      salonPhotos: `/dashboard/${ROLE_SEGMENTS.ADMIN}/salon-photos`,
       expenses: `/dashboard/${ROLE_SEGMENTS.ADMIN}/expenses`,
       appointments: `/dashboard/${ROLE_SEGMENTS.ADMIN}/appointments`,
       memberships: `/dashboard/${ROLE_SEGMENTS.ADMIN}/memberships`,

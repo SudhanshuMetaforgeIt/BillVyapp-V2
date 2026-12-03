@@ -1,3 +1,4 @@
+import { BillWhatsAppService } from './bill-whatsapp.service';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { SparklebotService } from './sparklebot.service';
@@ -8,11 +9,13 @@ import { WhatsAppOutboxService } from './whatsapp-outbox.service';
   imports: [ConfigModule],
   providers: [
     SparklebotService,
+    BillWhatsAppService,
     InstituteAppointmentWhatsAppService,
     WhatsAppOutboxService,
   ],
   exports: [
     SparklebotService,
+    BillWhatsAppService,
     InstituteAppointmentWhatsAppService,
     WhatsAppOutboxService,
   ],

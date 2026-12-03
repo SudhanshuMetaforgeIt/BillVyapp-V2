@@ -22,7 +22,8 @@ import { cloudinaryImageLoader, isCloudinaryImage } from "@/lib/cloudinary-image
 import type { ApiError } from "@/types/api.types";
 import type { SalonPhoto } from "@/types/models";
 import { matchesPhotoCategory, PHOTO_CATEGORIES, photoTypeLabel, type PhotoCategory } from "../lib/salon-photo-categories";
-import { getSalon } from "../services/salons.service";
+import { InvoiceLogoPanel } from "./invoice-logo-panel";
+import { getSalon, listSalonPickerOptions } from "../services/salons.service";
 import { salonPhotosService, type SalonPhotoMetadata } from "../services/salon-photos.service";
 
 const UploadPhotosDialog = dynamic(() => import('./salon-photo-dialogs').then((module) => module.UploadPhotosDialog), { loading: () => <p role="status">Opening photo upload…</p> });
@@ -133,6 +134,7 @@ function SalonPhotosGallery({ salonId }: { salonId: string }) {
           </Button>
         }
       />
+      <InvoiceLogoPanel salonId={salonId} />
       {salon.data ? (
         <div className="app-surface-card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div>
@@ -423,4 +425,17 @@ export function ManagerSalonPhotosView() {
       salonId={user.salonId}
     />
   );
+}
+
+export function AdminSalonPhotosView() {
+  const user = useCurrentUser();
+  const [selected, setSelected] = useState('');
+  const salons = useScopedQuery(['salons', 'photo-picker'], () => listSalonPickerOptions(false), { enabled: user?.role === 'ADMIN', placeholderData: undefined });
+  if (!user) return <Skeleton className="h-64 rounded-xl" />;
+  if (user.role !== 'ADMIN') return <SectionErrorState message="This page is for business admins." />;
+  if (salons.isLoading) return <Skeleton className="h-64 rounded-xl" />;
+  if (salons.isError) return <SectionErrorState message={describeApiError(salons.error).message} onRetry={() => void salons.refetch()} />;
+  if (!salons.data?.length) return <SectionEmptyState title="No salons available" message="Create a salon to manage its photos and invoice branding." />;
+  const salonId = salons.data.some(s => s.id === selected) ? selected : salons.data[0].id;
+  return <div className="space-y-5"><SelectInput aria-label="Select salon to manage photos and logos" value={salonId} onChange={e => setSelected(e.target.value)} options={salons.data.map(s => ({ value: s.id, label: s.name }))} /><SalonPhotosGallery key={salonId} salonId={salonId} /></div>;
 }

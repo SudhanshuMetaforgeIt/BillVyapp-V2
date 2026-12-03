@@ -50,6 +50,13 @@ describe('Graph mail transport', () => {
     ]);
     expect(payload.saveToSentItems).toBe(true);
   });
+  it('sends the generated PDF as a Graph file attachment', async () => {
+    token(); fetchMock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+    const attachment = { name: 'invoice-BILL-1.pdf', contentType: 'application/pdf', contentBytes: Buffer.from('%PDF-test').toString('base64') };
+    await service.send({ ...message, attachments: [attachment] });
+    const payload = JSON.parse(fetchMock.mock.calls[1][1]?.body as string);
+    expect(payload.message.attachments).toEqual([{ '@odata.type': '#microsoft.graph.fileAttachment', ...attachment }]);
+  });
   it('rejects invalid recipients before authenticating', async () => {
     await expect(
       service.send({ ...message, recipient: 'not-an-email' }),
