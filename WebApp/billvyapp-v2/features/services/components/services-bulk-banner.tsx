@@ -1,20 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Download, Info, UploadCloud } from 'lucide-react';
+import { ChevronDown, ChevronUp, Download, Info } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
 
-type ServicesBulkBannerProps = {
-  onUploadClick?: () => void;
-  uploading?: boolean;
-};
-
-export function ServicesBulkBanner({
-  onUploadClick,
-  uploading = false,
-}: ServicesBulkBannerProps) {
+export function ServicesBulkBanner() {
   const [showInstructions, setShowInstructions] = useState(false);
 
   return (
@@ -44,19 +36,6 @@ export function ServicesBulkBanner({
             <Download className="size-4 text-text-secondary" />
             Download Template
           </Button>
-
-          {onUploadClick ? (
-            <Button
-              type="button"
-              size="sm"
-              className="gap-2 bg-brand-orange text-white hover:bg-brand-orange-dark"
-              disabled={uploading}
-              onClick={onUploadClick}
-            >
-              <UploadCloud className={`size-4 ${uploading ? 'animate-bounce' : ''}`} />
-              {uploading ? 'Uploading…' : 'Upload CSV'}
-            </Button>
-          ) : null}
 
           <Button
             type="button"

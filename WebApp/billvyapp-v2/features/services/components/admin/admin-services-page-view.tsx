@@ -130,7 +130,7 @@ export function AdminServicesPageView() {
     <div ref={rootRef} className="app-catalog-page space-y-6 lg:space-y-7 pb-10">
       <ServicesStats stats={data?.stats} isLoading={query.isLoading} />
 
-      <div className="app-toolbar justify-between border-b border-border pb-3">
+      <div className="flex min-w-0 flex-wrap items-end justify-between gap-4 border-b border-border pb-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <button
             type="button"
@@ -142,7 +142,7 @@ export function AdminServicesPageView() {
             }`}
           >
             All Services
-            {activeTab !== 'categories' ? (
+            {activeTab === 'services' ? (
               <span className="absolute bottom-0 left-0 h-0.5 w-full bg-brand-orange" />
             ) : null}
           </button>
@@ -172,7 +172,7 @@ export function AdminServicesPageView() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {activeTab !== 'categories' ? (
             <>
               <Button
@@ -228,10 +228,7 @@ export function AdminServicesPageView() {
         </>
       ) : activeTab === 'services' ? (
         <>
-          <ServicesBulkBanner
-            onUploadClick={openBulkUpload}
-            uploading={bulkCreate.isPending}
-          />
+          <ServicesBulkBanner />
 
           <AdminServicesFilters
             filters={filters}

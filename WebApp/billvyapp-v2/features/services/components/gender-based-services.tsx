@@ -68,7 +68,7 @@ function GenderSection({
   return (
     <section
       aria-labelledby={`catalog-${gender}`}
-      className="app-surface-card min-w-0 overflow-hidden"
+      className="app-surface-card mb-4 inline-block w-full min-w-0 break-inside-avoid overflow-hidden align-top"
     >
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
         <h2
@@ -163,7 +163,7 @@ export function GenderBasedServices(props: GenderBasedServicesProps) {
       <p className="text-sm text-text-secondary">
         Services organized by gender, then by service category.
       </p>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="columns-1 gap-4 xl:columns-2">
         {GENDERS.map((gender) => (
           <GenderSection
             key={`${gender}:${filterKey}`}
