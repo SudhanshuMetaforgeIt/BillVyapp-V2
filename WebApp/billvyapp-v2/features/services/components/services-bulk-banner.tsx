@@ -83,11 +83,15 @@ export function ServicesBulkBanner({
             <li>Select the target shop/branch before uploading.</li>
             <li>
               Headers must match exactly (in order): Service Name, Category, Price, Duration
-              (Minutes), Description.
+              (Minutes), Gender, Description.
             </li>
-            <li>Price should be numeric without currency symbols (e.g. 500).</li>
+            <li>The template includes four example rows. Replace or delete them before uploading; every data row will create a service.</li>
+            <li>Gender must be MALE, FEMALE, UNISEX or OTHER. Description is optional.</li>
+            <li>Price should be numeric with up to two decimal places and without currency symbols (e.g. 399.00).</li>
             <li>Duration should be whole minutes (e.g. 30, 45, 60).</li>
-            <li>Missing categories for that shop are created automatically.</li>
+            <li>Upload up to 200 services for the selected shop.</li>
+            <li>Categories are matched or created by name and gender for that shop.</li>
+            <li>Service names must be unique within the selected shop and gender.</li>
             <li>
               If the sheet does not match the template, you will be asked to re-verify and
               re-upload.

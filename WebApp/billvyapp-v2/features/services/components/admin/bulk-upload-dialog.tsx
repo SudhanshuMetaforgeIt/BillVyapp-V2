@@ -368,10 +368,13 @@ export function BulkUploadDialog({
           </div>
 
           <div className="rounded-xl border border-border bg-ivory/50 p-3 text-[11px] text-text-secondary">
-            <p className="font-semibold text-text">Required headers (exact order):</p>
+            <p className="font-semibold text-text">Template columns (exact order):</p>
             <p className="mt-1">
               Service Name, Category, Price, Duration (Minutes), Gender, Description
             </p>
+            <p className="mt-2">The downloaded template includes four example rows. Replace or delete them before uploading; every data row will create a service.</p>
+            <p className="mt-1">Use MALE, FEMALE, UNISEX or OTHER for Gender. Price is a number with up to two decimal places, without a currency symbol. Duration is a positive whole number of minutes. Description is optional.</p>
+            <p className="mt-1">Upload up to 200 services. Categories are matched or created by name and gender for the selected shop. Each service name must be unique within that shop and gender.</p>
           </div>
         </div>
 
