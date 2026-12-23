@@ -76,10 +76,11 @@ export class UsersService {
 
   async staffOptions(
     user: AuthenticatedUser,
-    query: { salonId: string; search: string },
+    query: { salonId: string; search?: string },
   ) {
     await this.scope.assertSalonAccess(user, query.salonId);
-    const words = query.search.trim().split(/\s+/);
+    const trimmed = query.search?.trim() ?? '';
+    const words = trimmed ? trimmed.split(/\s+/) : [];
     return this.prisma.user.findMany({
       where: {
         isActive: true,
@@ -97,7 +98,7 @@ export class UsersService {
       },
       select: { id: true, firstName: true, lastName: true },
       orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }, { id: 'asc' }],
-      take: 20,
+      take: words.length > 0 ? 20 : 100,
     });
   }
 

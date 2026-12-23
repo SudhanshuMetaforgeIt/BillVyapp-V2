@@ -65,7 +65,11 @@ function toCartLine(service: SalonService): CartLine {
   };
 }
 
-export function WalkInBillingPageView() {
+export function WalkInBillingPageView({
+  hideServiceGender = false,
+}: {
+  hideServiceGender?: boolean;
+} = {}) {
   const [upiBill, setUpiBill] = useState<BillRecord | null>(null);
   const user = useCurrentUser();
   const [chosenSalonId, setChosenSalonId] = useState('');
@@ -164,7 +168,10 @@ export function WalkInBillingPageView() {
   });
 
   const addService = useCallback((service: SalonService) => {
-    if (!serviceGender || service.gender !== serviceGender) return;
+    if (!hideServiceGender && (!serviceGender || service.gender !== serviceGender)) return;
+    if (hideServiceGender && !serviceGender) {
+      setServiceGender(service.gender);
+    }
     setCart((prev) => {
       const existing = prev.find((line) => line.serviceId === service.id);
       if (existing) {
@@ -176,9 +183,17 @@ export function WalkInBillingPageView() {
       }
       return [...prev, toCartLine(service)];
     });
-  }, [serviceGender]);
+  }, [hideServiceGender, serviceGender]);
 
   const changeQty = useCallback((serviceId: string, quantity: number) => {
+    if (
+      hideServiceGender &&
+      quantity <= 0 &&
+      cart.length === 1 &&
+      cart[0].serviceId === serviceId
+    ) {
+      setServiceGender('');
+    }
     setCart((prev) => {
       if (quantity <= 0) {
         return prev.filter((line) => line.serviceId !== serviceId);
@@ -187,11 +202,14 @@ export function WalkInBillingPageView() {
         line.serviceId === serviceId ? { ...line, quantity } : line,
       );
     });
-  }, []);
+  }, [hideServiceGender, cart]);
 
   const removeLine = useCallback((serviceId: string) => {
+    if (hideServiceGender && cart.length === 1 && cart[0].serviceId === serviceId) {
+      setServiceGender('');
+    }
     setCart((prev) => prev.filter((line) => line.serviceId !== serviceId));
-  }, []);
+  }, [hideServiceGender, cart]);
 
   const loyaltyPoints = Number(loyaltyInput || 0);
   const loyaltyInvalid = !Number.isSafeInteger(loyaltyPoints) || loyaltyPoints < 0 || (loyaltyPoints > 0 && (!loyalty.data?.canRedeem || loyalty.isFetching || loyaltyPoints > loyalty.data.balance || loyaltyPoints > Math.floor(payablePreview.total)));
@@ -281,6 +299,7 @@ export function WalkInBillingPageView() {
         />
 
         <AddServicesSection
+          hideGender={hideServiceGender}
           gender={serviceGender}
           onGenderChange={value => { setServiceGender(value); setCategoryId(''); setCart([]); }}
           enabled={Boolean(customer) && Boolean(salonId)}

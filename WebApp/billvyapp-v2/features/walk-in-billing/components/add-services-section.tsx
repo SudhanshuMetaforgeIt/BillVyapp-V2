@@ -30,6 +30,7 @@ import type {
 } from '../types/walk-in-billing.types';
 
 type AddServicesSectionProps = {
+  hideGender?: boolean;
   gender: Gender | "";
   onGenderChange: (gender: Gender | "") => void;
   enabled: boolean;
@@ -55,6 +56,7 @@ type AddServicesSectionProps = {
 };
 
 export function AddServicesSection({
+  hideGender = false,
   gender, onGenderChange,
   enabled,
   salonId,
@@ -77,9 +79,13 @@ export function AddServicesSection({
   discountInvalid,
   onDiscountAmountChange,
 }: AddServicesSectionProps) {
-  const categories = useServiceCategories(enabled && Boolean(gender), salonId, gender || undefined);
-  const services = useSalonServices(enabled && Boolean(gender), { search, categoryId, salonId, gender: gender || undefined });
-  const matchingServices = (services.data?.data ?? []).filter(service => service.gender === gender);
+  const genderFilter = hideGender ? undefined : (gender || undefined);
+  const readyForServices = hideGender ? enabled : enabled && Boolean(gender);
+  const categories = useServiceCategories(readyForServices, salonId, genderFilter);
+  const services = useSalonServices(readyForServices, { search, categoryId, salonId, gender: genderFilter });
+  const matchingServices = hideGender
+    ? (services.data?.data ?? [])
+    : (services.data?.data ?? []).filter(service => service.gender === gender);
 
   return (
     <section className="app-panel app-surface-card p-5">
@@ -90,8 +96,10 @@ export function AddServicesSection({
         <h2 className="text-base font-semibold text-text">Add Services</h2>
       </div>
 
-      <BillingGenderSelector value={gender} onChange={onGenderChange} disabled={!enabled} />
-      <div className="mt-3 grid gap-3 panel-md:grid-cols-2">
+      {!hideGender ? (
+        <BillingGenderSelector value={gender} onChange={onGenderChange} disabled={!enabled} />
+      ) : null}
+      <div className={hideGender ? 'grid gap-3 panel-md:grid-cols-2' : 'mt-3 grid gap-3 panel-md:grid-cols-2'}>
         <div className="relative">
           <Input
             value={search}
@@ -123,7 +131,7 @@ export function AddServicesSection({
       <div className="mt-4 min-h-40 rounded-xl border border-border/80">
         {!enabled ? (
           <SectionEmptyState message="Select a customer before adding services." />
-        ) : !gender ? (<SectionEmptyState message="Select a gender to see services." />) : services.isLoading || categories.isLoading ? (
+        ) : !hideGender && !gender ? (<SectionEmptyState message="Select a gender to see services." />) : services.isLoading || categories.isLoading ? (
           <div className="space-y-2 p-4">
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
@@ -134,7 +142,7 @@ export function AddServicesSection({
             onRetry={() => void services.refetch()}
           />
         ) : matchingServices.length === 0 && cart.length === 0 ? (
-          <SectionEmptyState message={`No active ${genderLabel(gender).toLowerCase()} services match these filters. Set service genders on the Services page.`} />
+          <SectionEmptyState message={gender ? `No active ${genderLabel(gender).toLowerCase()} services match these filters. Set service genders on the Services page.` : 'No active services match these filters.'} />
         ) : (
           <div className="divide-y divide-border/70">
             {cart.length > 0 ? (
