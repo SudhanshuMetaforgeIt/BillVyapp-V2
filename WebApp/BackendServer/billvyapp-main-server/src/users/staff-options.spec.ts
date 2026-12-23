@@ -61,6 +61,27 @@ describe('Billing staff lookup', () => {
     );
   });
 
+  it('lists active staff in the authorized branch when search is omitted', async () => {
+    prisma.user.findMany.mockResolvedValue([
+      { id: 'staff', firstName: 'Amit', lastName: 'Kumar' },
+    ]);
+    await expect(
+      service.staffOptions(actor, { salonId: 'branch-a' }),
+    ).resolves.toHaveLength(1);
+    expect(scope.assertSalonAccess).toHaveBeenCalledWith(actor, 'branch-a');
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          isActive: true,
+          role: { code: RoleCode.STAFF, isActive: true },
+          AND: [{ salonId: 'branch-a' }, { salonId: 'branch-a' }],
+        },
+        select: { id: true, firstName: true, lastName: true },
+        take: 100,
+      }),
+    );
+  });
+
   it('rejects another branch before querying its staff', async () => {
     scope.assertSalonAccess.mockRejectedValue(new ForbiddenException());
     await expect(
